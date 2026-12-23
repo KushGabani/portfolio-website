@@ -7,6 +7,7 @@ import { augury } from "./scenes/augury";
 import { manners, lyre } from "./scenes/manners-lyre";
 import { emblems } from "./scenes/emblems";
 import { hands } from "./scenes/hands";
+import { portrait } from "./scenes/portrait";
 
 /* keyed by the data-scene attribute on each section */
 const SCENES = {
@@ -19,6 +20,7 @@ const SCENES = {
   lyre,
   emblems,
   hands,
+  portrait,
 };
 
 /* One clock for every scene. Only what is on screen gets built and drawn. */
