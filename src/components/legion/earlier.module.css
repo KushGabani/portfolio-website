@@ -42,13 +42,56 @@
   padding: 15px 0;
   color: inherit;
   text-decoration: none;
-  transition:
-    color 0.2s,
-    transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+  position: relative;
 }
-.root li a[data-on] {
-  color: var(--color-tyrian);
-  transform: translateX(14px);
+/* the chosen row is ruled by agents: strokes fall into rank one after another,
+   an arrowhead at their head */
+.root li a::after,
+.root li a::before {
+  content: "";
+  position: absolute;
+  background: currentColor;
+  pointer-events: none;
+}
+.root li a::after {
+  --stroke: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='7'%3E%3Cpath d='M1.4 6 5.2 1' stroke='black' stroke-width='1.5'/%3E%3C/svg%3E")
+    0 0 / 7px 7px repeat-x;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 7px;
+  -webkit-mask: var(--stroke);
+  mask: var(--stroke);
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 0.25s steps(24);
+}
+.root li a::before {
+  left: 0;
+  bottom: -1px;
+  width: 11px;
+  height: 9px;
+  clip-path: polygon(100% 50%, 0 0, 22% 50%, 0 100%);
+  opacity: 0;
+  transition:
+    left 0.25s steps(24),
+    opacity 0.2s;
+}
+.root li a[data-on]::after {
+  clip-path: inset(0);
+  transition: clip-path 0.6s steps(56);
+}
+.root li a[data-on]::before {
+  left: calc(100% - 11px);
+  opacity: 1;
+  transition: left 0.6s steps(56);
+}
+@media (prefers-reduced-motion: reduce) {
+  .root li a::after,
+  .root li a::before,
+  .root li a[data-on]::after,
+  .root li a[data-on]::before {
+    transition: none;
+  }
 }
 .root b {
   font: 400 var(--text-row)/1.1 var(--font-roman);
