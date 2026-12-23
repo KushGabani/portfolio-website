@@ -24,10 +24,6 @@
   position: absolute;
   left: 56px;
   top: 96px;
-  pointer-events: none;
-}
-.root .call a {
-  pointer-events: auto;
 }
 .root h2 {
   font: 400 var(--text-headline)/1 var(--font-roman);
@@ -47,7 +43,6 @@
   bottom: 0;
   padding: 20px 56px;
   background: var(--color-tyrian);
-  border-top: 1px solid var(--color-bone);
   display: flex;
   justify-content: space-between;
   gap: 40px;
@@ -57,9 +52,6 @@
 .root .colophon > span:first-child {
   font-family: var(--font-roman);
   font-size: var(--text-prose);
-}
-.root .credits {
-  opacity: 0.85;
 }
 .root nav {
   display: flex;
@@ -97,10 +89,5 @@
   .root .colophon {
     display: block;
     padding: 18px 20px;
-  }
-  .root .credits {
-    display: block;
-    margin: 8px 0;
-    line-height: 1.45;
   }
 }

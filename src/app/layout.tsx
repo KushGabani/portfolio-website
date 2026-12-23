@@ -1,4 +1,6 @@
 import { Analytics } from "@vercel/analytics/react";
+import { ReactLenis } from "lenis/react";
+import "lenis/dist/lenis.css";
 import "./globals.css";
 import type { Metadata } from "next";
 import { EB_Garamond } from "next/font/google";
@@ -26,6 +28,8 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${roman.variable} ${grotesk.variable}`}>
       <body id="top">
+        {/* smooth scrolling; it steps aside for reduced motion */}
+        <ReactLenis root options={{ anchors: true }} />
         {children}
         <Analytics />
       </body>

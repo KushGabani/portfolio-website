@@ -18,18 +18,17 @@
 }
 
 html {
-  scroll-behavior: smooth;
   -webkit-font-smoothing: antialiased;
   -webkit-text-size-adjust: 100%;
 }
 
+/* Safari paints this past the edges of the page and behind its toolbars, so it
+   matches the hero and the footer. Every section sets its own background. */
+html,
 body {
-  margin: 0;
-  background: var(--color-travertine);
+  background-color: var(--color-tyrian);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
+body {
+  margin: 0;
 }

@@ -48,7 +48,7 @@ export default function Earlier() {
   return (
     <section className={s.root} data-scene="emblems">
       <div className={s.list}>
-        <h2>Earlier campaigns</h2>
+        <h2>Archive</h2>
         <ul>
           {campaigns.map((c, i) => (
             <li key={c.title}>

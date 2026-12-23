@@ -1,14 +1,15 @@
 import Button from "./button";
 import { links } from "./links";
 import s from "./hero.module.css";
+import { SLIDES } from "@/legion/slides";
 
 export default function Hero() {
+  const [first] = SLIDES;
   return (
     <header className={s.hero} data-scene="hero" data-host>
       <canvas
         className={s.canvas}
-        data-src="/legion/colossus-hand.png"
-        aria-label="Thousands of small agents forming the hand of the Colossus of Constantine"
+        aria-label={`Thousands of small agents forming ${first.alt}`}
         role="img"
       ></canvas>
       <nav className={s.nav} data-words>
@@ -35,12 +36,13 @@ export default function Hero() {
       </nav>
       <div className={s.say} data-words>
         <h1>
-          <span>You decide.</span> <span>The fleet</span> <span>delivers.</span>
+          <span>{first.lines[0]}</span> <span>{first.lines[1]}</span>{" "}
+          <span>{first.lines[2]}</span>
         </h1>
         <p>
-          I&apos;m Kush Gabani. I build tools that let one person run a fleet of
-          agents and get real outcomes. The agents do the work. The decisions,
-          and the know-how, stay with you.
+          I&apos;m Kush Gabani. I build and ship agentic systems that let
+          everyone increase their throughput by commanding a fleet of agents.
+          Agents do the work. The decisions, and the know-how, stay with you.
         </p>
         <div className={s.actions}>
           <Button href="#work" tone="solid">
@@ -55,36 +57,21 @@ export default function Hero() {
       <div className={s.orders} data-words>
         <form>
           <label className={s.srOnly} htmlFor="lg-order">
-            Give the agents a word or an order
+            Give the agents a word to spell
           </label>
           <input
             id="lg-order"
             type="text"
             maxLength={18}
-            placeholder="Type a word or an order"
+            placeholder="Type a word"
             autoComplete="off"
             spellCheck={false}
           />
         </form>
-        <div className={s.chips}>
-          <button type="button" data-order="Hand" aria-pressed="true">
-            Hand
-          </button>
-          <button type="button" data-order="Testudo" aria-pressed="false">
-            Testudo
-          </button>
-          <button type="button" data-order="Wedge" aria-pressed="false">
-            Wedge
-          </button>
-          <button type="button" data-order="Ring" aria-pressed="false">
-            Ring
-          </button>
-          <button type="button" data-order="Scatter" aria-pressed="false">
-            Scatter
-          </button>
-        </div>
-        <p className={s.read} data-readout></p>
       </div>
+      <button className={s.next} type="button" data-next>
+        Show the next figure
+      </button>
     </header>
   );
 }

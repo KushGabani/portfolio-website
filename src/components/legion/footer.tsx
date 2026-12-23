@@ -27,11 +27,6 @@ export default function Footer() {
       </div>
       <div className={s.colophon} data-colophon>
         <span>Kush Gabani</span>
-        <span className={s.credits}>
-          The hand at the top is from the Colossus of Constantine. The two here
-          are after Michelangelo. The head is from the Met&apos;s open
-          collection.
-        </span>
         <nav>
           <a href={links.github} target="_blank" rel="noreferrer">
             GitHub
