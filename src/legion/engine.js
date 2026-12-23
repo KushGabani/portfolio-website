@@ -43,6 +43,32 @@ addEventListener(
   },
   { capture: true },
 );
+/* Clicks play a tune. Four chords go round, a bar of four notes each. Where you
+   click picks the register and pressing again walks up the chord, so clicks in
+   any order stay in key. */
+const CHORDS = [
+  [146.8, [220, 293.7, 329.6, 349.2, 440, 523.3, 587.3, 659.3]], // D minor 9
+  [116.5, [233.1, 293.7, 349.2, 440, 466.2, 587.3, 698.5, 880]], // B flat major 7
+  [174.6, [261.6, 349.2, 392, 440, 523.3, 698.5, 784, 880]], // F add 9
+  [130.8, [261.6, 293.7, 329.6, 392, 523.3, 587.3, 659.3, 784]], // C add 9
+];
+const FIGURE = [0, 2, 1, 3];
+let beat = 0,
+  struck = 0;
+/* pass the click to place the note; a keyboard press sits in the middle */
+const chime = (e) => {
+  if (!ac) return;
+  if (ac.state == "suspended") ac.resume();
+  // after a pause the tune starts from the top
+  if (ac.currentTime - struck > 5) beat = 0;
+  struck = ac.currentTime;
+  const [bass, notes] = CHORDS[Math.floor(beat / 4) % CHORDS.length];
+  const step = beat++ % 4;
+  const place =
+    e && e.clientX ? clamp(Math.floor((e.clientX / innerWidth) * 5), 0, 4) : 2;
+  pluck(notes[place + FIGURE[step]], 0.1, 1.7);
+  if (!step) pluck(bass, 0.08, 2.4);
+};
 /* image to strokes */
 function soft(A, W, H, r) {
   const N = W * H,
@@ -600,6 +626,7 @@ export {
   $,
   $$,
   pluck,
+  chime,
   lum,
   swell,
   contour,

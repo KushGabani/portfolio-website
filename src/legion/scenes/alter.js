@@ -4,7 +4,7 @@ import {
   clamp,
   $,
   $$,
-  pluck,
+  chime,
   dart,
   GOLD,
   at,
@@ -465,10 +465,10 @@ export const alter = async (el) => {
       hot = -1;
       show();
     });
-    t.addEventListener("click", () => {
+    t.addEventListener("click", (e) => {
       pin = i;
       show();
-      pluck([196, 220, 262, 294, 392][i], 0.07, 1);
+      chime(e);
     });
   });
   build();

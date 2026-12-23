@@ -4,7 +4,7 @@ import {
   R,
   clamp,
   $,
-  pluck,
+  chime,
   dart,
   ROMAN,
   GOLD,
@@ -418,11 +418,10 @@ export const keyflow = async (el) => {
     block(L.send, m, 3, "Send");
   };
   build();
-  btn.addEventListener("click", () => {
+  btn.addEventListener("click", (e) => {
     want = 1;
     timer = 9;
-    pluck(196, 0.1, 1.2);
-    pluck(294, 0.07, 1.6);
+    chime(e);
   });
   return {
     tick(dt) {

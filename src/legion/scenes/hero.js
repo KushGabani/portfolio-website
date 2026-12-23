@@ -9,7 +9,7 @@ import {
   box,
   dart,
   load,
-  pluck,
+  chime,
   strokes,
 } from "../engine";
 import { SLIDES } from "../slides";
@@ -162,7 +162,7 @@ export const hero = async (el) => {
     send(typed ? word(typed) : figure(slide), from);
   };
 
-  const next = (from) => {
+  const next = (from, e) => {
     const n = (slide + 1) % SLIDES.length;
     if (!ready[n]) return; // still loading
     slide = n;
@@ -170,8 +170,7 @@ export const hero = async (el) => {
     headline();
     if (from) P.blast(from[0], from[1], small ? 150 : 260);
     show(from);
-    pluck(147, 0.1, 1.6);
-    pluck(220, 0.07, 1.9);
+    chime(e);
   };
 
   /* a click on the open page turns to the next figure; a click on the words
@@ -184,7 +183,7 @@ export const hero = async (el) => {
     if (e.target.closest("a,button,input,form,h1,p,nav")) return;
     if (!press || press.selecting) return;
     if (Math.hypot(e.clientX - press.x, e.clientY - press.y) > 8) return;
-    next(at(e, c));
+    next(at(e, c), e);
   });
   nextButton.addEventListener("click", () => next());
 
@@ -195,7 +194,7 @@ export const hero = async (el) => {
     if (t === typed) return;
     typed = t;
     show();
-    pluck(196, 0.1, 1.6);
+    chime();
   };
   inp.addEventListener("input", () => {
     clearTimeout(timer);

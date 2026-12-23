@@ -1,4 +1,4 @@
-import { D, CALM, TAU, R, clamp, $, pluck, GOLD, at, gr } from "../engine";
+import { D, CALM, TAU, R, clamp, $, chime, GOLD, at, gr } from "../engine";
 import { art } from "./factory-art";
 /* ---------- the factory: wheels drive a bench, the bench feeds a column ---------- */
 export const factory = async (el) => {
@@ -492,7 +492,7 @@ export const factory = async (el) => {
     drag = { last: g.a, todo: 0 };
     om = 0;
     c.style.cursor = "grabbing";
-    pluck(110, 0.08, 1);
+    chime(e);
   });
   c.addEventListener(
     "pointermove",
@@ -522,10 +522,9 @@ export const factory = async (el) => {
     },
     { passive: false },
   );
-  btn.addEventListener("click", () => {
+  btn.addEventListener("click", (e) => {
     om = CAP;
-    pluck(147, 0.1, 1.4);
-    pluck(220, 0.06, 1.4);
+    chime(e);
   });
 
   return {

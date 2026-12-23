@@ -14,6 +14,7 @@ import {
   load,
   pen,
   pluck,
+  chime,
   strokes,
 } from "../engine";
 
@@ -177,7 +178,7 @@ export const hands = async (el) => {
     if (e.target.closest("a")) return;
     const [x, y] = at(e, cg);
     both.forEach((p) => p.blast(x + PAD, y, small ? 130 : 230));
-    pluck(98, 0.12, 1.4);
+    chime(e);
   });
 
   return {

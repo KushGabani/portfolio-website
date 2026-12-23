@@ -5,6 +5,7 @@ import {
   $,
   $$,
   pluck,
+  chime,
   lum,
   swell,
   contour,
@@ -104,16 +105,15 @@ export const manners = async (el) => {
     press(btn, btn[k]);
   };
   go("swell");
-  const ring = () => pluck([196, 247, 294, 370][k], 0.1, 1.3);
   btn.forEach((b) =>
-    b.addEventListener("click", () => {
+    b.addEventListener("click", (e) => {
       go(b.dataset.manner);
-      ring();
+      chime(e);
     }),
   );
-  c.addEventListener("click", () => {
+  c.addEventListener("click", (e) => {
     go(ks[(k + 1) % ks.length]);
-    ring();
+    chime(e);
   });
   return {
     tick(dt) {
