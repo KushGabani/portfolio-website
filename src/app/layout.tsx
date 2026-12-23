@@ -13,11 +13,26 @@ const grotesk = localFont({
   variable: "--font-grotesk",
 });
 
+const title = "Kush Gabani";
+const description =
+  "I build and ship agentic systems that let everyone increase their throughput by commanding a fleet of agents.";
+
+/* the icons and share images are the files beside this one */
 export const metadata: Metadata = {
-  title: "Kush Gabani",
-  description:
-    "Kush Gabani builds tools that let one person run a fleet of agents. Co-founder and CTO of Worklayer.",
+  metadataBase: new URL("https://kush.gabani.me"),
+  title,
+  description,
   themeColor: "#4F2B37",
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    url: "/",
+    siteName: title,
+    title,
+    description,
+    locale: "en_US",
+  },
+  twitter: { card: "summary_large_image", title, description },
 };
 
 export default function RootLayout({
