@@ -1,13 +1,21 @@
 import { Analytics } from "@vercel/analytics/react";
 import "./globals.css";
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { EB_Garamond } from "next/font/google";
+import localFont from "next/font/local";
 
-const inter = Inter({ subsets: ["latin"] });
+const roman = EB_Garamond({ subsets: ["latin"], variable: "--font-roman" });
+const grotesk = localFont({
+  src: "../fonts/Geist-Variable.woff2",
+  weight: "100 900",
+  variable: "--font-grotesk",
+});
 
 export const metadata: Metadata = {
   title: "Kush Gabani",
-  description: "Personal Portfolio Website",
+  description:
+    "Kush Gabani builds tools that let one person run a fleet of agents. Co-founder and CTO of Worklayer.",
+  themeColor: "#4F2B37",
 };
 
 export default function RootLayout({
@@ -16,8 +24,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
-      <body className={inter.className}>
+    <html lang="en" className={`${roman.variable} ${grotesk.variable}`}>
+      <body id="top">
         {children}
         <Analytics />
       </body>

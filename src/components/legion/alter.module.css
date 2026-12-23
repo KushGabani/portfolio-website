@@ -1,0 +1,134 @@
+.root {
+  background: var(--color-tyrian);
+  color: var(--color-bone);
+  font-family: var(--font-grotesk);
+  overflow: hidden;
+  padding: 120px 0 56px;
+}
+.root .intro {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin: 0 56px 48px;
+  gap: 60px;
+}
+.root h2 {
+  font: 400 var(--text-monument)/0.8 var(--font-roman);
+  letter-spacing: -0.03em;
+  margin: 0 0 0 -6px;
+}
+.root .intro div {
+  max-width: 440px;
+}
+.root h3 {
+  font: 400 var(--text-row)/1.1 var(--font-roman);
+  letter-spacing: -0.01em;
+  margin: 0 0 20px;
+  text-wrap: balance;
+}
+.root p {
+  font-size: var(--text-prose);
+  line-height: 1.55;
+  margin: 0 0 14px;
+}
+.root a {
+  color: inherit;
+  font-size: var(--text-prose);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 6px;
+  display: inline-block;
+  padding: 6px 0;
+}
+.root a:focus-visible,
+.root button:focus-visible {
+  outline: 2px solid var(--color-leaf);
+  outline-offset: 4px;
+}
+@media (max-width: 760px) {
+  .root .intro {
+    display: block;
+    margin: 0 20px 28px;
+  }
+  .root h2 {
+    font-size: var(--text-monument-phone);
+    margin: 0 0 32px -3px;
+  }
+  .root h3 {
+    font-size: var(--text-verse);
+  }
+}
+.root a:hover {
+  color: var(--color-leaf);
+}
+.root .stage {
+  position: relative;
+}
+.root canvas {
+  display: block;
+  width: 100%;
+  height: 540px;
+  background: var(--color-tyrian);
+  color: var(--color-bone);
+  touch-action: pan-y;
+}
+.root .tag {
+  all: unset;
+  position: absolute;
+  transform: translateX(-50%);
+  box-sizing: border-box;
+  cursor: pointer;
+  white-space: nowrap;
+  text-align: center;
+  font-size: var(--text-label);
+  line-height: 1.3;
+  padding: 14px 14px 8px;
+  background: var(--color-travertine)
+    radial-gradient(
+      circle at 50% 8px,
+      var(--color-tyrian) 3px,
+      transparent 3.5px
+    );
+  color: var(--color-tyrian);
+  clip-path: polygon(
+    12px 0,
+    calc(100% - 12px) 0,
+    100% 12px,
+    100% 100%,
+    0 100%,
+    0 12px
+  );
+}
+.root .tag small {
+  display: block;
+  font-size: var(--text-note);
+  font-variant-numeric: tabular-nums;
+}
+.root .tag:hover,
+.root .tag[aria-pressed="true"] {
+  box-shadow: inset 0 -4px 0 var(--color-leaf);
+}
+.root .tag:focus-visible {
+  clip-path: none;
+  outline: 2px solid var(--color-leaf);
+  outline-offset: 3px;
+}
+.root .say {
+  margin: 20px 56px 0;
+  min-height: 1.55em;
+  font-family: var(--font-roman);
+  font-size: var(--text-verse);
+  line-height: 1.3;
+}
+@media (max-width: 760px) {
+  .root {
+    padding-top: 84px;
+  }
+  .root canvas {
+    height: 800px;
+  }
+  .root .say {
+    margin: 16px 20px 0;
+    min-height: 2.6em;
+  }
+}

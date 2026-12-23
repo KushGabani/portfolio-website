@@ -1,0 +1,31 @@
+.button {
+  display: inline-block;
+  padding: 14px 22px;
+  font: 400 var(--text-label)/1.35 var(--font-grotesk);
+  text-decoration: none;
+  color: var(--color-bone);
+  background: var(--color-tyrian);
+  border: 1px solid var(--color-bone);
+  border-radius: 2px;
+  transition:
+    background 0.2s,
+    color 0.2s,
+    border-color 0.2s;
+}
+.button:hover {
+  background: var(--color-bone);
+  color: var(--color-tyrian);
+}
+.button[data-tone="solid"] {
+  background: var(--color-bone);
+  color: var(--color-tyrian);
+}
+.button[data-tone="solid"]:hover {
+  background: var(--color-leaf);
+  border-color: var(--color-leaf);
+  color: var(--color-tyrian);
+}
+.button:focus-visible {
+  outline: 2px solid var(--color-leaf);
+  outline-offset: 4px;
+}

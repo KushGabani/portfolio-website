@@ -1,0 +1,32 @@
+.creed {
+  background: var(--color-travertine);
+  color: var(--color-tyrian);
+  padding: 150px 0;
+  font-family: var(--font-grotesk);
+  overflow: hidden;
+}
+.creed h2 {
+  font: 400 var(--text-headline)/1 var(--font-roman);
+  letter-spacing: -0.02em;
+  margin: 0 56px;
+  max-width: 1120px;
+  text-wrap: balance;
+}
+.creed p {
+  font-size: var(--text-prose);
+  line-height: 1.6;
+  max-width: 560px;
+  margin: 44px 56px 0;
+}
+@media (max-width: 760px) {
+  .creed {
+    padding: 84px 0;
+  }
+  .creed h2 {
+    margin: 0 20px;
+    font-size: var(--text-title-phone);
+  }
+  .creed p {
+    margin: 28px 20px 0;
+  }
+}

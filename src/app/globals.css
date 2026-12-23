@@ -1,20 +1,35 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+:root {
+  --color-tyrian: #4f2b37;
+  --color-travertine: #e9e1d8;
+  --color-leaf: #ddaa54;
+  --color-bone: #f1e6d9;
 
-.dashed-grid {
-    --grid-size: 5rem;
-    --grid-strength: 1px;
-    --grid-dash: 10px;
-    --grid-gap: 5px;
-    --grid-color: #e7e5e5;
-    --paper-color: #fff;
+  --text-note: 14px;
+  --text-label: 16px;
+  --text-prose: 18px;
+  --text-verse: 27px;
+  --text-row: 36px;
+  --text-title-phone: 47px;
+  --text-billboard-phone: 76px;
+  --text-headline: 77px;
+  --text-monument-phone: 82px;
+  --text-billboard: 128px;
+  --text-monument: 156px;
+}
 
-  background-color: var(--paper-color);
-  background-size: var(--grid-dash) var(--grid-dash), var(--grid-size) var(--grid-size);
-  background-image:
-    linear-gradient(to bottom, transparent var(--grid-gap), var(--paper-color) var(--grid-gap)), 
-    linear-gradient(to right, var(--grid-color) var(--grid-strength), transparent var(--grid-strength)),
-    linear-gradient(to right, transparent var(--grid-gap), var(--paper-color) var(--grid-gap)),
-    linear-gradient(to bottom, var(--grid-color) var(--grid-strength), transparent var(--grid-strength));
+html {
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--color-travertine);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }

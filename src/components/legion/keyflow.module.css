@@ -1,0 +1,99 @@
+.root {
+  background: var(--color-travertine);
+  color: var(--color-tyrian);
+  font-family: var(--font-grotesk);
+  overflow: hidden;
+  padding: 120px 0 40px;
+}
+.root .intro {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin: 0 56px 48px;
+  gap: 60px;
+}
+.root h2 {
+  font: 400 var(--text-monument)/0.8 var(--font-roman);
+  letter-spacing: -0.03em;
+  margin: 0 0 0 -6px;
+}
+.root .intro div {
+  max-width: 440px;
+}
+.root h3 {
+  font: 400 var(--text-row)/1.1 var(--font-roman);
+  letter-spacing: -0.01em;
+  margin: 0 0 20px;
+  text-wrap: balance;
+}
+.root p {
+  font-size: var(--text-prose);
+  line-height: 1.55;
+  margin: 0 0 14px;
+}
+.root a {
+  color: inherit;
+  font-size: var(--text-prose);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 6px;
+  display: inline-block;
+  padding: 6px 0;
+}
+.root a:focus-visible,
+.root button:focus-visible {
+  outline: 2px solid var(--color-leaf);
+  outline-offset: 4px;
+}
+@media (max-width: 760px) {
+  .root .intro {
+    display: block;
+    margin: 0 20px 28px;
+  }
+  .root h2 {
+    font-size: var(--text-monument-phone);
+    margin: 0 0 32px -3px;
+  }
+  .root h3 {
+    font-size: var(--text-verse);
+  }
+}
+.root .stage {
+  position: relative;
+}
+.root canvas {
+  display: block;
+  width: 100%;
+  height: 540px;
+  background: var(--color-travertine);
+  color: var(--color-tyrian);
+  touch-action: pan-y;
+}
+.root button {
+  all: unset;
+  position: absolute;
+  transform: translate(-50%, 0);
+  cursor: pointer;
+  font-size: var(--text-label);
+  padding: 10px 16px;
+  border: 1px solid var(--color-tyrian);
+  border-radius: 2px;
+  background: var(--color-travertine);
+  white-space: nowrap;
+}
+.root button:hover {
+  background: var(--color-tyrian);
+  color: var(--color-travertine);
+}
+.root button:focus-visible {
+  outline: 2px solid var(--color-tyrian);
+  outline-offset: 4px;
+}
+@media (max-width: 760px) {
+  .root {
+    padding-top: 84px;
+  }
+  .root canvas {
+    height: 780px;
+  }
+}

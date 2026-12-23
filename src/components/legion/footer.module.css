@@ -1,0 +1,106 @@
+.root {
+  position: relative;
+  /* grows with the screen so the hands never reach the words */
+  height: max(820px, calc(474px + 23.8vw));
+  background: var(--color-tyrian);
+  color: var(--color-bone);
+  font-family: var(--font-grotesk);
+  overflow: hidden;
+  touch-action: pan-y;
+}
+.root canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: var(--color-bone);
+}
+.root .hand {
+  left: -24px;
+  width: calc(100% + 48px);
+  will-change: transform;
+}
+.root .call {
+  position: absolute;
+  left: 56px;
+  top: 96px;
+  pointer-events: none;
+}
+.root .call a {
+  pointer-events: auto;
+}
+.root h2 {
+  font: 400 var(--text-headline)/1 var(--font-roman);
+  letter-spacing: -0.02em;
+  margin: 0 0 36px -3px;
+  max-width: 7.6em;
+  text-wrap: balance;
+}
+.root .actions {
+  display: flex;
+  gap: 12px;
+}
+.root .colophon {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 20px 56px;
+  background: var(--color-tyrian);
+  border-top: 1px solid var(--color-bone);
+  display: flex;
+  justify-content: space-between;
+  gap: 40px;
+  align-items: center;
+  font-size: var(--text-note);
+}
+.root .colophon > span:first-child {
+  font-family: var(--font-roman);
+  font-size: var(--text-prose);
+}
+.root .credits {
+  opacity: 0.85;
+}
+.root nav {
+  display: flex;
+  gap: 22px;
+}
+.root nav a {
+  color: inherit;
+  text-decoration: none;
+  padding: 8px 0;
+}
+.root nav a:hover {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+.root a:focus-visible {
+  outline: 2px solid var(--color-leaf);
+  outline-offset: 4px;
+}
+@media (max-width: 760px) {
+  .root {
+    height: 820px;
+  }
+  .root .call {
+    left: 20px;
+    right: 20px;
+    top: 64px;
+  }
+  .root h2 {
+    font-size: var(--text-title-phone);
+    margin-bottom: 26px;
+  }
+  .root .actions {
+    flex-wrap: wrap;
+  }
+  .root .colophon {
+    display: block;
+    padding: 18px 20px;
+  }
+  .root .credits {
+    display: block;
+    margin: 8px 0;
+    line-height: 1.45;
+  }
+}
