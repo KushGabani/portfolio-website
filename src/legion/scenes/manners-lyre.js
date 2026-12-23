@@ -341,8 +341,7 @@ export const lyre = async (el) => {
         n = 30,
         y0 = Y(100),
         y1 = Y(428);
-      x.lineWidth = 1.5 * Math.max(0.8, s);
-      x.lineCap = "round";
+      const z = 0.72 * Math.max(0.8, s);
       q.forEach((g, gi) => {
         g.t += dt;
         g.a *= Math.exp(-dt * 1.9);
@@ -350,19 +349,27 @@ export const lyre = async (el) => {
         const reach = clamp(strung - gi * 0.1, 0, 1) * n;
         if (!reach) return;
         x.beginPath();
-        x.strokeStyle = gi == 3 ? GOLD : P.ink;
+        x.fillStyle = gi == 3 ? GOLD : P.ink;
         for (let i = 0; i <= reach; i++) {
           const u = i / n,
+            v = Math.sin(u * Math.PI),
             o =
               g.a *
-              (Math.sin(u * Math.PI) * Math.sin(g.t * 22 + gi) +
-                0.3 * Math.sin(u * TAU) * Math.sin(g.t * 41));
-          x[i ? "lineTo" : "moveTo"](
-            g.x + (g.b - g.x) * u + o,
-            y0 + (y1 - y0) * u,
-          );
+              (v * Math.sin(g.t * 22 + gi) +
+                0.3 * Math.sin(u * TAU) * Math.sin(g.t * 41)),
+            XX = g.x + (g.b - g.x) * u + o,
+            YY = y0 + (y1 - y0) * u,
+            an =
+              Math.PI / 2 -
+              Math.cos(u * Math.PI) * g.a * Math.sin(g.t * 22 + gi) * 0.012,
+            C = Math.cos(an) * z,
+            Q = Math.sin(an) * z;
+          x.moveTo(XX + 7 * C, YY + 7 * Q);
+          x.lineTo(XX - 5 * C - 3 * Q, YY - 5 * Q + 3 * C);
+          x.lineTo(XX - 3 * C, YY - 3 * Q);
+          x.lineTo(XX - 5 * C + 3 * Q, YY - 5 * Q - 3 * C);
         }
-        x.stroke();
+        x.fill();
       });
     },
   };
