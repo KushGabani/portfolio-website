@@ -4,7 +4,7 @@ import s from "./footer.module.css";
 
 export default function Footer() {
   return (
-    <footer className={s.root} data-scene="hands" data-host>
+    <footer className={s.root} data-scene="hands" data-host data-slab="rise">
       <div
         className={s.hands}
         role="img"

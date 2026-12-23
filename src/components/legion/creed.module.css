@@ -1,57 +1,118 @@
+/* Stone, sliding in over the hero with a swarm at its head */
 .creed {
+  position: relative;
+  z-index: 1;
+  display: flow-root;
   background: var(--color-travertine);
   color: var(--color-tyrian);
-  padding: 110px 56px;
   font-family: var(--font-grotesk);
-  overflow: hidden;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 580px);
-  gap: 48px;
-  align-items: center;
+  padding: 0 0 150px 56px; /* plum rises through the last of it */
 }
+.creed .arrival {
+  height: 300px;
+}
+/* no column for the picture: the words follow the outline of the hair and then
+   the shoulder */
 .creed .me {
-  margin: 0;
-  height: 600px;
+  float: right;
   position: relative;
+  margin: 0;
+  width: 720px;
+  height: 800px;
+  shape-outside: polygon(
+    310px 0,
+    215px 110px,
+    150px 250px,
+    160px 390px,
+    60px 520px,
+    20px 640px,
+    20px 800px,
+    100% 800px,
+    100% 0
+  );
+  shape-margin: 52px;
+  /* the ranks that wait to become the portrait must not wait in a rectangle */
+  --waiting:
+    radial-gradient(50% 46% at 52% 42%, #000 76%, transparent 100%),
+    linear-gradient(transparent 46%, #000 62%);
+  -webkit-mask-image: var(--waiting);
+  mask-image: var(--waiting);
 }
-.creed canvas {
+.creed .me canvas {
   display: block;
   width: 100%;
   height: 100%;
   color: var(--color-tyrian);
   touch-action: pan-y;
 }
-.creed canvas[data-eyes] {
+.creed .me canvas[data-eyes] {
   position: absolute;
   inset: 0;
   pointer-events: none;
 }
 .creed h2 {
+  position: relative;
   font: 400 var(--text-headline)/1 var(--font-roman);
   letter-spacing: -0.02em;
-  margin: 0;
-  max-width: 1120px;
-  text-wrap: balance;
+  /* room for descenders inside the engraving mask */
+  padding: 0.2em 0;
+  margin: -50px 0 0; /* up into the hollow the swarm leaves on the left */
+  position: relative;
+  z-index: 2;
 }
 .creed p {
+  position: relative;
   font-size: var(--text-prose);
   line-height: 1.6;
-  max-width: 560px;
-  margin: 44px 0 0;
+  max-width: 500px;
+  margin: 30px 0 0;
+}
+/* the statement across the page, then the words beside the portrait */
+@media (max-width: 1180px) {
+  .creed {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) min(480px, 54%);
+    column-gap: 28px;
+    padding: 32px 0 150px 56px;
+  }
+  .creed h2 {
+    grid-area: 1 / 1 / 2 / 3;
+    margin: 0 56px 0 0;
+    font-size: clamp(60px, 7.4vw, 77px);
+    text-wrap: balance;
+  }
+  .creed p {
+    grid-area: 2 / 1;
+  }
+  .creed .me {
+    grid-area: 2 / 2;
+    float: none;
+    width: auto;
+    height: 560px;
+    margin-top: 12px;
+  }
 }
 @media (max-width: 760px) {
   .creed {
-    padding: 84px 20px;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 40px;
+    display: flex;
+    flex-direction: column;
+    padding: 24px 0 120px;
   }
-  .creed .me {
-    height: 440px;
+  .creed .arrival {
+    height: 200px;
   }
   .creed h2 {
     font-size: var(--text-title-phone);
+    margin: 0 20px;
   }
   .creed p {
-    margin: 28px 0 0;
+    margin: 18px 20px 0;
+  }
+  .creed .me {
+    order: 3;
+    float: none;
+    width: 100%;
+    height: 450px;
+    margin-top: 12px;
   }
 }

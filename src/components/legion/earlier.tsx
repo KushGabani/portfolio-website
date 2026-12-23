@@ -1,3 +1,4 @@
+import { Swarm } from "./ground";
 import s from "./earlier.module.css";
 
 const campaigns = [
@@ -46,7 +47,7 @@ const campaigns = [
 ];
 export default function Earlier() {
   return (
-    <section className={s.root} data-scene="emblems">
+    <section className={s.root} data-scene="emblems" data-rule>
       <div className={s.list}>
         <h2>Archive</h2>
         <ul>
@@ -74,9 +75,17 @@ export default function Earlier() {
           All repositories on GitHub
         </a>
       </div>
-      <div className={s.emblem} data-host>
+      <div className={s.emblem} data-host data-slab="drift">
         <canvas aria-hidden="true"></canvas>
       </div>
+      <Swarm
+        to="stone"
+        from="top"
+        className={s.leaving}
+        front="0.04 0.06 0.2 0.42 0.5 0.36"
+        phone="0.02 0.06 0.2 0.3 0.22"
+        depth={170}
+      />
     </section>
   );
 }

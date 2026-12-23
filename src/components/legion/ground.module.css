@@ -1,0 +1,29 @@
+.swarm {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  pointer-events: none;
+  z-index: 1; /* it comes in over the section before */
+  /* a hair of overlap, so no seam shows where the solid ground takes over */
+  bottom: calc(100% - 1px);
+}
+.swarm[data-from="top"] {
+  bottom: auto;
+  top: calc(100% - 1px);
+}
+.swarm[data-to="stone"] {
+  color: var(--color-travertine);
+}
+.swarm[data-to="plum"] {
+  color: var(--color-tyrian);
+}
+/* two classes, so a section's own canvas rules do not reach in here */
+.swarm.swarm > canvas {
+  position: absolute !important;
+  inset: 0;
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  background: none !important;
+  color: inherit !important;
+}

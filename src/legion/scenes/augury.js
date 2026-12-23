@@ -65,6 +65,10 @@ export const augury = async (el) => {
   el.addEventListener("pointermove", (e) => (p = at(e, c)), { passive: true });
   el.addEventListener("pointerleave", () => (p = [-1e4, 0]));
   const cs = small ? 34 : 46;
+  /* the words' right edge, and the flock's circuit in what is left */
+  const copy = $("h2", el).parentElement;
+  const keep = () =>
+    Math.max(W * 0.37, copy.offsetLeft + copy.offsetWidth + 34);
   return {
     tick(dt, t) {
       if (c.clientWidth != W) [x, W, H, ink] = pen(c);
@@ -88,13 +92,13 @@ export const augury = async (el) => {
         mx[k] += X[i];
         my[k] += Y[i];
       }
-      const ox = small ? 0.5 : 0.63,
+      const wall = keep(),
+        from = wall / W + 0.02,
+        ox = small ? 0.5 : (from + 0.9) / 2,
+        span = small ? 0.3 : (0.9 - from) / 2 - 0.04,
         oy = small ? 0.6 : 0.44,
         path = (q, k) => [
-          W *
-            (ox +
-              (small ? 0.3 : 0.22) * Math.sin(q) +
-              0.04 * Math.sin(q * 2.3 + k)),
+          W * (ox + span * Math.sin(q) + 0.04 * Math.sin(q * 2.3 + k)),
           H * (oy + (small ? 0.08 : 0.19) * Math.sin(q * 1.62 + 1 + k * 2)),
         ],
         wide = (small ? 26 : 52) * (1 + cur.tw * 0.25),
@@ -127,8 +131,8 @@ export const augury = async (el) => {
         ax += (dx / d) * pl;
         ay += (dy / d) * pl;
         /* keep clear of the words */
-        if (small ? Y[i] < H * 0.44 : X[i] < W * 0.37) {
-          const f = small ? (H * 0.44 - Y[i]) * 9 : (W * 0.37 - X[i]) * 7;
+        if (small ? Y[i] < H * 0.44 : X[i] < wall) {
+          const f = small ? (H * 0.44 - Y[i]) * 9 : (wall - X[i]) * 9;
           small ? (ay += f) : (ax += f);
         }
         const lo = H - (small ? 215 : 150);
@@ -166,8 +170,7 @@ export const augury = async (el) => {
           (small && Y[i] < H * 0.41 && V[i] < 0)
         )
           V[i] *= -0.7;
-        if (!small && Y[i] < H * 0.52 && X[i] < W * 0.34 && U[i] < 0)
-          U[i] *= -0.7;
+        if (!small && X[i] < wall - 12 && U[i] < 0) U[i] *= -0.7;
         if (!CALM) {
           X[i] += U[i] * st;
           Y[i] += V[i] * st;

@@ -1,22 +1,26 @@
 .root {
-  border-top: 1px solid var(--color-tyrian);
+  /* the slab the footer comes out from under */
+  position: relative;
+  z-index: 1;
   background: var(--color-travertine);
   color: var(--color-tyrian);
   font-family: var(--font-grotesk);
   display: flex;
-  padding: 130px 56px 130px;
-  gap: 60px;
-  align-items: center;
+  padding: 84px 56px 80px;
 }
 .root .list {
-  flex: 1;
-  min-width: 0;
+  flex: none;
+  width: min(800px, 58%);
 }
 .root .emblem {
-  position: relative;
-  width: 500px;
+  position: absolute;
+  right: 5.5%;
+  bottom: -30px;
+  width: min(520px, calc(42% - 120px));
   height: 560px;
-  flex: none;
+}
+.root .leaving {
+  height: 380px;
 }
 .root canvas {
   position: absolute;
@@ -29,6 +33,38 @@
   font: 400 var(--text-headline)/1 var(--font-roman);
   letter-spacing: -0.02em;
   margin: 0 0 40px -3px;
+  position: relative;
+}
+/* the rule under the name, and the gold leader that draws it */
+.root h2::before,
+.root h2::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+}
+.root h2::before {
+  left: 3px;
+  right: 0;
+  bottom: -20px;
+  height: 1px;
+  background: var(--color-tyrian);
+  transform-origin: 0 50%;
+}
+.root h2::after {
+  left: calc(var(--ruled, 1) * 100% - 15px);
+  bottom: -25px;
+  width: 15px;
+  height: 11px;
+  background: var(--color-leaf);
+  clip-path: polygon(100% 50%, 0 0, 27% 50%, 0 100%);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.root[data-ruling] h2::before {
+  transform: scaleX(var(--ruled));
+}
+.root[data-ruling] h2::after {
+  opacity: 1;
 }
 .root ul {
   list-style: none;
@@ -44,10 +80,8 @@
   text-decoration: none;
   position: relative;
 }
-/* the chosen row is ruled by agents: strokes fall into rank one after another,
-   an arrowhead at their head */
-.root li a::after,
-.root li a::before {
+/* the chosen row is ruled by agents: strokes fall into rank one after another */
+.root li a::after {
   content: "";
   position: absolute;
   background: currentColor;
@@ -65,31 +99,13 @@
   clip-path: inset(0 100% 0 0);
   transition: clip-path 0.25s steps(24);
 }
-.root li a::before {
-  left: 0;
-  bottom: -1px;
-  width: 11px;
-  height: 9px;
-  clip-path: polygon(100% 50%, 0 0, 22% 50%, 0 100%);
-  opacity: 0;
-  transition:
-    left 0.25s steps(24),
-    opacity 0.2s;
-}
 .root li a[data-on]::after {
   clip-path: inset(0);
   transition: clip-path 0.6s steps(56);
 }
-.root li a[data-on]::before {
-  left: calc(100% - 11px);
-  opacity: 1;
-  transition: left 0.6s steps(56);
-}
 @media (prefers-reduced-motion: reduce) {
   .root li a::after,
-  .root li a::before,
-  .root li a[data-on]::after,
-  .root li a[data-on]::before {
+  .root li a[data-on]::after {
     transition: none;
   }
 }
@@ -120,13 +136,19 @@
   outline-offset: 4px;
 }
 @media (max-width: 760px) {
+  .root .leaving {
+    height: 260px;
+  }
   .root {
     flex-direction: column-reverse;
-    padding: 72px 20px 80px;
+    padding: 60px 20px 40px;
     gap: 28px;
     align-items: stretch;
   }
   .root .emblem {
+    position: relative;
+    right: auto;
+    bottom: auto;
     width: 100%;
     height: 320px;
   }
@@ -135,7 +157,7 @@
     margin-bottom: 24px;
   }
   .root .list {
-    flex: none;
+    width: auto;
   }
   .root li a {
     display: block;

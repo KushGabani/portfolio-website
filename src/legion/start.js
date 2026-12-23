@@ -8,6 +8,9 @@ import { manners, lyre } from "./scenes/manners-lyre";
 import { emblems } from "./scenes/emblems";
 import { hands } from "./scenes/hands";
 import { portrait } from "./scenes/portrait";
+import { swarm } from "./scenes/ground";
+import { trail } from "./scenes/trail";
+import { scrolling } from "./scroll";
 
 /* keyed by the data-scene attribute on each section */
 const SCENES = {
@@ -21,13 +24,18 @@ const SCENES = {
   emblems,
   hands,
   portrait,
+  swarm,
+  trail,
 };
+/* it only drifts, so every other frame will do */
+const GROUND = ["swarm", "trail"];
 
 /* One clock for every scene. Only what is on screen gets built and drawn. */
 export function start() {
   let stopped = false;
   let frame = 0;
   let io;
+  let scroll;
 
   const run = () => {
     if (stopped) return;
@@ -37,6 +45,7 @@ export function start() {
       view: null,
       asked: false,
       owed: 0,
+      ground: GROUND.includes(el.dataset.scene),
     }));
     io = new IntersectionObserver(
       (entries) =>
@@ -54,6 +63,7 @@ export function start() {
     );
     live.forEach((s) => io.observe(s.el));
 
+    scroll = scrolling();
     let last = performance.now();
     let time = 0;
     let turn = 0;
@@ -62,7 +72,15 @@ export function start() {
       last = now;
       time += dt;
       turn++;
-      const on = live.filter((s) => s.seen && s.view);
+      scroll.tick(dt);
+      const up = live.filter((s) => s.seen && s.view);
+      up.filter((s) => s.ground).forEach((s, i) => {
+        s.owed += dt;
+        if ((i + turn) % 2) return;
+        s.view.tick(Math.min(0.1, s.owed), time);
+        s.owed = 0;
+      });
+      const on = up.filter((s) => !s.ground);
       on.forEach((s, i) => {
         s.owed += dt;
         // a crowded view takes turns
@@ -87,5 +105,6 @@ export function start() {
     stopped = true;
     cancelAnimationFrame(frame);
     io?.disconnect();
+    scroll?.stop();
   };
 }

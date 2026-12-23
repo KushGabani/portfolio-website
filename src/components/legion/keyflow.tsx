@@ -1,11 +1,21 @@
+import { Swarm } from "./ground";
 import s from "./keyflow.module.css";
 
 export default function Keyflow() {
   return (
     <section className={s.root} data-scene="keyflow">
-      <div className={s.intro}>
-        <h2>Keyflow</h2>
-        <div>
+      <Swarm
+        to="stone"
+        className={s.arrival}
+        front="0.97 0.92 0.82 0.74 0.76 0.87"
+        phone="0.95 0.88 0.76 0.8"
+        depth={130}
+      />
+      <div className={s.stage}>
+        <div className={s.words}>
+          <h2>
+            <span data-ink>Keyflow</span>
+          </h2>
           <h3>Draw the work once. Let it run.</h3>
           <p>
             A builder for agent workflows. You connect blocks into a flow, and
@@ -16,8 +26,6 @@ export default function Keyflow() {
             Visit Keyflow
           </a>
         </div>
-      </div>
-      <div className={s.stage}>
         <canvas
           role="img"
           aria-label="A workflow drawn as a canal: water runs from Read mail to Sort, splits into Bug report and Feedback report, waits behind a closed lock gate, then runs on to Send."

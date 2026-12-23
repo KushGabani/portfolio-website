@@ -1,20 +1,26 @@
+/* No cards. A flock, a head and a lyre of about one size share the same stone,
+   and the words change sides: left, right, left. */
 .root {
-  display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
+  position: relative;
   background: var(--color-travertine);
 }
 .root .card {
   position: relative;
-  height: 860px;
   font-family: var(--font-grotesk);
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  background: var(--color-travertine);
   color: var(--color-tyrian);
+  height: 560px;
+  --words: 380px;
+}
+/* the drawings overlap the rows above and below, so only the parts you can use
+   take the pointer */
+.root .flamingo,
+.root .radiokey {
+  pointer-events: none;
+}
+.root .card > div {
+  pointer-events: auto;
 }
 .root .copy {
-  padding: 72px 40px 0;
   position: relative;
   z-index: 1;
 }
@@ -44,11 +50,6 @@
   display: inline-block;
   padding: 6px 0;
 }
-.root .stage {
-  flex: 1;
-  position: relative;
-  min-height: 0;
-}
 .root canvas {
   position: absolute;
   inset: 0;
@@ -57,11 +58,10 @@
   color: inherit;
 }
 .root .choices {
-  position: absolute;
-  left: 40px;
-  bottom: 32px;
   display: flex;
-  gap: 22px;
+  flex-wrap: wrap;
+  gap: 0 22px;
+  position: relative;
   z-index: 1;
 }
 .root .choices button {
@@ -82,38 +82,67 @@
   outline: 2px solid currentColor !important;
   outline-offset: 4px;
 }
-.root .flamingo {
-  background: var(--color-tyrian);
-  color: var(--color-bone);
+
+/* footsteps from one to the next, printed on the stone under everything */
+.root .trail {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
 }
-.root .flamingo .stage {
-  margin: 14px 0 76px;
+.root .trail svg {
+  display: block;
 }
-.root .flamingo canvas {
-  cursor: pointer;
+.root .trail g {
+  fill: var(--color-tyrian);
+  opacity: 0;
+  transition: opacity 0.3s;
 }
-.root .flamingo .choices {
-  gap: 18px;
+.root .trail g[data-on] {
+  opacity: 0.36;
 }
-.root .radiokey .stage {
-  margin: 20px 0 76px;
+.root .trail circle {
+  fill: var(--color-travertine);
 }
-.root .radiokey canvas {
+
+.root .arrival {
+  height: 290px;
+}
+.root .copy,
+.root .card > .choices,
+.root .omens {
+  margin-left: 56px;
+  width: min(var(--words), 33vw);
+}
+.root .copy {
+  padding-top: 90px;
+}
+.root .card > .choices {
+  margin-top: 14px;
+}
+.root .stage {
+  position: absolute;
+}
+.root .stage canvas {
   cursor: pointer;
   touch-action: pan-y;
 }
+
 .root .lookout {
   touch-action: pan-y;
 }
 .root .lookout > canvas {
-  color: var(--color-tyrian);
+  top: -20px;
+  height: calc(100% + 110px);
+  pointer-events: none;
+}
+.root .lookout .copy {
+  padding-top: 24px;
 }
 .root .omens {
-  position: absolute;
-  left: 40px;
-  right: 40px;
-  bottom: 32px;
+  position: relative;
   z-index: 1;
+  margin-top: 28px;
 }
 .root .omens p {
   font-family: var(--font-roman);
@@ -121,29 +150,84 @@
   line-height: 1.2;
   margin: 0 0 8px;
 }
-.root .omens .choices {
-  position: static;
+
+.root .flamingo .copy,
+.root .flamingo > .choices {
+  margin-left: 58%;
 }
+.root .flamingo .stage {
+  left: 9%;
+  width: min(500px, 42vw);
+  top: -10px;
+  height: 620px;
+}
+.root .radiokey {
+  z-index: 2; /* the lyre hangs a little way into the Archive */
+  height: 520px;
+}
+.root .radiokey .stage {
+  right: 9%;
+  width: min(520px, 44vw);
+  top: 10px;
+  height: 570px;
+}
+
 @media (max-width: 760px) {
-  .root {
-    grid-template-columns: 1fr;
+  .root .arrival {
+    height: 200px;
   }
   .root .card {
-    height: 720px;
+    height: auto;
   }
-  .root .lookout {
-    height: 860px;
+  .root .copy,
+  .root .lookout .copy,
+  .root .flamingo .copy,
+  .root .card > .choices,
+  .root .flamingo > .choices,
+  .root .omens {
+    width: auto;
+    margin-left: 20px;
+    margin-right: 66px; /* the footsteps pass on the right */
   }
   .root .copy {
-    padding: 60px 20px 0;
+    padding-top: 96px;
   }
-  .root .choices {
-    left: 20px;
-    bottom: 20px;
+  .root .lookout {
+    height: 820px;
+  }
+  .root .lookout > canvas {
+    top: 0;
+    height: 100%;
+  }
+  .root .lookout .copy {
+    padding-top: 24px;
   }
   .root .omens {
-    left: 20px;
-    right: 20px;
-    bottom: 20px;
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 12px;
+  }
+  .root .flamingo,
+  .root .radiokey {
+    height: auto;
+    display: flex;
+    flex-direction: column;
+  }
+  .root .card > .choices {
+    order: 1;
+    margin-top: 6px;
+  }
+  .root .stage,
+  .root .flamingo .stage,
+  .root .radiokey .stage {
+    order: 2;
+    position: relative;
+    left: auto;
+    right: auto;
+    top: auto;
+    width: 100%;
+    height: 430px;
+    margin-top: 40px;
   }
 }

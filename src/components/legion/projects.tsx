@@ -1,9 +1,22 @@
+import { Swarm } from "./ground";
 import s from "./projects.module.css";
 
 export default function Projects() {
   return (
     <div className={s.root}>
-      <article className={`${s.card} ${s.lookout}`} data-scene="augury">
+      <Swarm
+        to="stone"
+        className={s.arrival}
+        front="0.97 0.94 0.84 0.7 0.62 0.66"
+        phone="0.92 0.84 0.64 0.6"
+        depth={140}
+      />
+      <div className={s.trail} data-scene="trail" aria-hidden="true" />
+      <article
+        className={`${s.card} ${s.lookout}`}
+        data-scene="augury"
+        data-slab="echelon"
+      >
         <canvas
           role="img"
           aria-label="A flock of small arrows turning in the sky"
@@ -46,7 +59,11 @@ export default function Projects() {
           </div>
         </div>
       </article>
-      <article className={`${s.card} ${s.flamingo}`} data-scene="manners">
+      <article
+        className={`${s.card} ${s.flamingo}`}
+        data-scene="manners"
+        data-slab="echelon"
+      >
         <div className={s.copy}>
           <h2>
             <a
@@ -84,7 +101,11 @@ export default function Projects() {
           </button>
         </div>
       </article>
-      <article className={`${s.card} ${s.radiokey}`} data-scene="lyre">
+      <article
+        className={`${s.card} ${s.radiokey}`}
+        data-scene="lyre"
+        data-slab="echelon"
+      >
         <div className={s.copy}>
           <h2>
             <a

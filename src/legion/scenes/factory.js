@@ -1,4 +1,5 @@
 import { D, CALM, TAU, R, clamp, $, chime, GOLD, at, gr } from "../engine";
+import { draught } from "../scroll";
 import { art } from "./factory-art";
 /* ---------- the factory: wheels drive a bench, the bench feeds a column ---------- */
 export const factory = async (el) => {
@@ -241,8 +242,10 @@ export const factory = async (el) => {
     ink = st.color;
     bg = st.backgroundColor;
     D = plan();
-    sc = Math.min(W / D.w, H / D.h);
-    ox = (W - D.w * sc) / 2;
+    /* on a wide page the belt has a longer run-up, under the words */
+    const lead = W > 1180 ? Number(c.dataset.lead) || 0 : 0;
+    sc = Math.min(W / (D.w + lead), H / D.h);
+    ox = (W - (D.w + lead) * sc) / 2 + lead * sc;
     oy = H - D.h * sc;
     L = -ox / sc;
     Rt = (W - ox) / sc;
@@ -544,7 +547,8 @@ export const factory = async (el) => {
       } else {
         om += (rest - om) * (1 - Math.exp(-dt * 0.9));
         if (!rest && Math.abs(om) < 0.004) om = 0;
-        step = om * dt;
+        // the page rolls the wheel as it passes, forwards and back
+        step = clamp(om + draught.v / 1100, -1.6, 1.6) * dt;
       }
       if (step || dirty) {
         s += (step * RB * D.P) / 230;

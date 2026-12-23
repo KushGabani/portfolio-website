@@ -6,7 +6,7 @@ import { SLIDES } from "@/legion/slides";
 export default function Hero() {
   const [first] = SLIDES;
   return (
-    <header className={s.hero} data-scene="hero" data-host>
+    <header className={s.hero} data-scene="hero" data-host data-slab="under">
       <canvas
         className={s.canvas}
         aria-label={`Thousands of small agents forming ${first.alt}`}

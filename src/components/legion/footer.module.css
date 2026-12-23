@@ -1,7 +1,7 @@
 .root {
   position: relative;
   /* grows with the screen so the hands never reach the words */
-  height: max(820px, calc(474px + 23.8vw));
+  height: max(1010px, calc(664px + 23.8vw));
   background: var(--color-tyrian);
   color: var(--color-bone);
   font-family: var(--font-grotesk);
@@ -23,7 +23,7 @@
 .root .call {
   position: absolute;
   left: 56px;
-  top: 96px;
+  top: 200px;
 }
 .root h2 {
   font: 400 var(--text-headline)/1 var(--font-roman);
@@ -72,12 +72,12 @@
 }
 @media (max-width: 760px) {
   .root {
-    height: 820px;
+    height: 980px;
   }
   .root .call {
     left: 20px;
     right: 20px;
-    top: 64px;
+    top: 210px;
   }
   .root h2 {
     font-size: var(--text-title-phone);

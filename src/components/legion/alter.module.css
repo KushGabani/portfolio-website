@@ -1,27 +1,21 @@
+/* The cloth is thrown across the page on a slant, and the words have the corner
+   it leaves free. */
 .root {
+  --focus: var(--color-leaf);
+  --lean: 0deg;
+  position: relative;
   background: var(--color-tyrian);
   color: var(--color-bone);
+  padding: 24px 0 140px;
   font-family: var(--font-grotesk);
-  overflow: hidden;
-  padding: 120px 0 56px;
-}
-.root .intro {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  margin: 0 56px 48px;
-  gap: 60px;
 }
 .root h2 {
-  font: 400 var(--text-monument)/0.8 var(--font-roman);
+  font: 400 var(--text-monument-phone)/0.8 var(--font-roman);
   letter-spacing: -0.03em;
-  margin: 0 0 0 -6px;
-}
-.root .intro div {
-  max-width: 440px;
+  margin: 0 0 32px -3px;
 }
 .root h3 {
-  font: 400 var(--text-row)/1.1 var(--font-roman);
+  font: 400 var(--text-verse)/1.1 var(--font-roman);
   letter-spacing: -0.01em;
   margin: 0 0 20px;
   text-wrap: balance;
@@ -29,6 +23,7 @@
 .root p {
   font-size: var(--text-prose);
   line-height: 1.55;
+  text-wrap: pretty;
   margin: 0 0 14px;
 }
 .root a {
@@ -40,31 +35,31 @@
   display: inline-block;
   padding: 6px 0;
 }
+.root a:hover {
+  text-decoration-thickness: 2px;
+}
 .root a:focus-visible,
 .root button:focus-visible {
-  outline: 2px solid var(--color-leaf);
+  outline: 2px solid var(--focus);
   outline-offset: 4px;
 }
-@media (max-width: 760px) {
-  .root .intro {
-    display: block;
-    margin: 0 20px 28px;
-  }
-  .root h2 {
-    font-size: var(--text-monument-phone);
-    margin: 0 0 32px -3px;
-  }
-  .root h3 {
-    font-size: var(--text-verse);
-  }
+.root .arrival {
+  height: 300px;
 }
-.root a:hover {
-  color: var(--color-leaf);
+/* name, line, paragraph and link: one block on one left edge. The drawing is
+   pulled up beside it. */
+.root .words {
+  position: relative;
+  z-index: 1;
+  margin: 0 20px;
+  max-width: 560px;
 }
 .root .stage {
   position: relative;
+  margin-top: 28px;
+  transform: rotate(var(--lean));
 }
-.root canvas {
+.root .stage > canvas {
   display: block;
   width: 100%;
   height: 540px;
@@ -75,7 +70,8 @@
 .root .tag {
   all: unset;
   position: absolute;
-  transform: translateX(-50%);
+  transform: translateX(-50%) rotate(calc(var(--lean) * -1));
+  transform-origin: 50% 8px;
   box-sizing: border-box;
   cursor: pointer;
   white-space: nowrap;
@@ -114,6 +110,8 @@
   outline-offset: 3px;
 }
 .root .say {
+  position: relative;
+  z-index: 1;
   margin: 20px 56px 0;
   min-height: 1.55em;
   font-family: var(--font-roman);
@@ -121,14 +119,61 @@
   line-height: 1.3;
 }
 @media (max-width: 760px) {
-  .root {
-    padding-top: 84px;
-  }
-  .root canvas {
+  .root .stage > canvas {
     height: 800px;
   }
   .root .say {
     margin: 16px 20px 0;
     min-height: 2.6em;
+  }
+}
+@media (min-width: 761px) {
+  .root .words {
+    margin: 0 56px;
+  }
+  .root h2 {
+    font-size: calc(110px + 46 * var(--k));
+    margin: 0 0 40px -6px;
+    white-space: nowrap;
+  }
+  .root h3 {
+    font-size: var(--text-row);
+  }
+}
+@media (min-width: 761px) {
+  .root {
+    --lean: -5deg;
+    padding: 32px 0 200px;
+  }
+  .root .arrival {
+    height: 500px;
+  }
+  .root .stage > canvas {
+    height: calc(540 * var(--k));
+  }
+  .root .stage {
+    margin-top: 72px;
+  }
+  .root .say {
+    margin-top: 56px;
+  }
+}
+@media (min-width: 1181px) {
+  .root {
+    --lean: -10deg;
+  }
+  .root .words {
+    max-width: calc(476 * var(--k) - 56px);
+  }
+  .root .stage {
+    margin-top: calc(-140 * var(--k));
+  }
+  .root .say {
+    margin-top: calc(124 * var(--k));
+  }
+}
+@media (min-width: 761px) and (max-width: 1180px) {
+  .root {
+    padding-bottom: 270px;
   }
 }

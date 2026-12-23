@@ -17,20 +17,54 @@ import {
   gr,
   press,
 } from "../engine";
+/* The photograph has a black ground. Clear it from the edges inwards, so the
+   dark in the hair and beard stays and only the ground goes. */
+const cutout = (im) => {
+  const c = document.createElement("canvas"),
+    W = (c.width = im.width),
+    H = (c.height = im.height),
+    x = c.getContext("2d", { willReadFrequently: true });
+  x.drawImage(im, 0, 0);
+  const d = x.getImageData(0, 0, W, H),
+    px = d.data,
+    seen = new Uint8Array(W * H),
+    todo = [];
+  const visit = (i) => {
+    if (seen[i]) return;
+    seen[i] = 1;
+    if ((px[i * 4] * px[i * 4 + 3]) / 255 > 14) return;
+    px[i * 4 + 3] = 0;
+    todo.push(i);
+  };
+  for (let i = 0; i < W; i++) (visit(i), visit((H - 1) * W + i));
+  for (let i = 0; i < H; i++) (visit(i * W), visit(i * W + W - 1));
+  while (todo.length) {
+    const i = todo.pop(),
+      u = i % W;
+    if (u) visit(i - 1);
+    if (u < W - 1) visit(i + 1);
+    if (i >= W) visit(i - W);
+    if (i < W * (H - 1)) visit(i + W);
+  }
+  x.putImageData(d, 0, 0);
+  return c;
+};
 /* ---------- one head, four manners ---------- */
 export const manners = async (el) => {
   const c = $("canvas", el),
     P = new Plate(c),
-    im = await load(c.dataset.src),
+    im = cutout(await load(c.dataset.src)),
     small = P.W < 700,
-    h = P.H * 0.97,
+    h = Math.min(P.H * 0.97, (P.W * 0.98 * im.height) / im.width),
     w = (h * im.width) / im.height,
     ox = (P.W - w) / 2,
     oy = P.H - h,
     btn = $$("[data-manner]", el);
   P.push = 70;
+  /* plum ink on stone, so it is the shadows that get engraved */
+  const ground = { al: 1, inv: 1 };
   const stip = (px, W, H, o) => {
-    const [L, M] = lum(px, W * H),
+    const [L, M] = lum(px, W * H, o.al),
       s = [],
       k = o.sep * 2;
     for (let y = 0, r = 0; y < H; y += k * 0.87, r++)
@@ -39,7 +73,8 @@ export const manners = async (el) => {
           Y = clamp(y + (R() - 0.5) * k * 0.55, 0, H - 1) | 0,
           i = Y * W + X;
         if (!M[i]) continue;
-        const t = Math.pow(clamp((L[i] - 0.08) / 0.86, 0, 1), 1.25);
+        const v = o.inv ? 1 - L[i] : L[i];
+        const t = Math.pow(clamp((v - 0.08) / 0.86, 0, 1), 1.25);
         if (R() < t * 1.15 + 0.03) s.push(X / 2, Y / 2, 0.8, 0.7 + t * 1.7);
       }
     return s;
@@ -48,6 +83,7 @@ export const manners = async (el) => {
     make = {
       swell: () => [
         strokes(im, w, h, ox, oy, {
+          ...ground,
           sep: 3 * sc,
           seg: 4.4 * sc,
           maxw: 2.9 * sc,
@@ -63,7 +99,7 @@ export const manners = async (el) => {
           h,
           ox,
           oy,
-          { sep: 2.7 * sc, seg: 4.4 * sc, maxw: 2.3 * sc },
+          { ...ground, sep: 2.7 * sc, seg: 4.4 * sc, maxw: 2.3 * sc },
           contour,
         ),
         2.5 * sc,
@@ -76,6 +112,7 @@ export const manners = async (el) => {
           ox,
           oy,
           {
+            ...ground,
             sep: 6.4 * sc,
             seg: 6.6 * sc,
             maxw: 5.5 * sc,
@@ -88,7 +125,10 @@ export const manners = async (el) => {
         ),
         2.55 * sc,
       ],
-      stipple: () => [strokes(im, w, h, ox, oy, { sep: 3 * sc }, stip), 0.75],
+      stipple: () => [
+        strokes(im, w, h, ox, oy, { ...ground, sep: 3 * sc }, stip),
+        0.75,
+      ],
     };
   const made = {};
   let k = 0,
@@ -285,44 +325,44 @@ export const lyre = async (el) => {
       ),
     );
   let still = false;
+  let strung = 0; // the strings go on once the frame is nearly there
   return {
     tick(dt) {
       P.step(dt);
-      const live = q.some((g) => g.a > 0) || P.moving > 0;
+      const full = 1 + (q.length - 1) * 0.1;
+      const framed = P.moving < S.length / 4 / 16;
+      const live =
+        q.some((g) => g.a > 0) || P.moving > 0 || (framed && strung < full);
+      if (framed) strung = Math.min(full, strung + dt / 0.45);
       if (!live && still) return;
       still = !live;
       P.draw();
       const x = P.x,
         n = 30,
         y0 = Y(100),
-        y1 = Y(428),
-        z = 0.72 * Math.max(0.8, s);
+        y1 = Y(428);
+      x.lineWidth = 1.5 * Math.max(0.8, s);
+      x.lineCap = "round";
       q.forEach((g, gi) => {
         g.t += dt;
         g.a *= Math.exp(-dt * 1.9);
         if (g.a < 0.2) g.a = 0;
+        const reach = clamp(strung - gi * 0.1, 0, 1) * n;
+        if (!reach) return;
         x.beginPath();
-        x.fillStyle = gi == 3 ? GOLD : P.ink;
-        for (let i = 0; i <= n; i++) {
+        x.strokeStyle = gi == 3 ? GOLD : P.ink;
+        for (let i = 0; i <= reach; i++) {
           const u = i / n,
-            v = Math.sin(u * Math.PI),
             o =
               g.a *
-              (v * Math.sin(g.t * 22 + gi) +
-                0.3 * Math.sin(u * TAU) * Math.sin(g.t * 41)),
-            XX = g.x + (g.b - g.x) * u + o,
-            YY = y0 + (y1 - y0) * u,
-            an =
-              Math.PI / 2 -
-              Math.cos(u * Math.PI) * g.a * Math.sin(g.t * 22 + gi) * 0.012,
-            C = Math.cos(an) * z,
-            Q = Math.sin(an) * z;
-          x.moveTo(XX + 7 * C, YY + 7 * Q);
-          x.lineTo(XX - 5 * C - 3 * Q, YY - 5 * Q + 3 * C);
-          x.lineTo(XX - 3 * C, YY - 3 * Q);
-          x.lineTo(XX - 5 * C + 3 * Q, YY - 5 * Q - 3 * C);
+              (Math.sin(u * Math.PI) * Math.sin(g.t * 22 + gi) +
+                0.3 * Math.sin(u * TAU) * Math.sin(g.t * 41));
+          x[i ? "lineTo" : "moveTo"](
+            g.x + (g.b - g.x) * u + o,
+            y0 + (y1 - y0) * u,
+          );
         }
-        x.fill();
+        x.stroke();
       });
     },
   };

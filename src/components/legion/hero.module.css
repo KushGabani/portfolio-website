@@ -1,6 +1,8 @@
 .hero {
   position: relative;
-  height: 900px;
+  /* the figure ends by 890px; the swarm of stone comes in below it and never
+     over it, also while this slides under the next section */
+  height: 1130px;
   background: var(--color-tyrian);
   color: var(--color-bone);
   overflow: hidden;
@@ -119,13 +121,13 @@
   left: 620px;
   right: 40px;
   top: 96px;
-  bottom: 0;
+  bottom: 240px;
   pointer-events: none;
 }
 .hero .orders {
   position: absolute;
   left: 56px;
-  bottom: 56px;
+  top: 752px;
   width: 470px;
 }
 .hero form {
@@ -182,9 +184,56 @@
   overflow: hidden;
   clip-path: inset(50%);
 }
+@media (max-width: 1180px) {
+  .hero .say {
+    width: 440px;
+  }
+  .hero h1 {
+    font-size: 100px;
+  }
+  .hero .say p {
+    max-width: 400px;
+  }
+  .hero .orders {
+    width: 400px;
+  }
+  .hero .field {
+    left: 506px;
+    right: 24px;
+  }
+}
+/* upright tablets: the words first, then the figure with the page to itself */
+@media (max-width: 960px) {
+  .hero {
+    height: 1550px;
+  }
+  .hero .say {
+    width: auto;
+    right: 56px;
+    top: 112px;
+  }
+  .hero h1 {
+    font-size: 110px;
+    margin-bottom: 32px;
+  }
+  .hero .say p {
+    max-width: 600px;
+  }
+  .hero .orders {
+    top: 640px;
+    right: 56px;
+    width: auto;
+  }
+  .hero .field {
+    left: 56px;
+    right: 56px;
+    top: 730px;
+    bottom: 220px;
+  }
+}
 @media (max-width: 760px) {
   .hero {
-    height: 1120px;
+    height: 1270px;
   }
   .hero .nav {
     left: 20px;
@@ -218,16 +267,14 @@
   .hero .field {
     left: 14px;
     right: 14px;
-    top: 580px;
-    bottom: 110px;
+    top: 652px;
+    bottom: 140px;
   }
   .hero .orders {
-    left: 0;
-    right: 0;
-    bottom: 0;
+    left: 20px;
+    right: 20px;
+    top: 562px;
     width: auto;
-    padding: 6px 20px 22px;
-    background: var(--color-tyrian);
   }
 }
 @media (prefers-reduced-motion: reduce) {

@@ -13,8 +13,8 @@ import {
 } from "../engine";
 /* ---------- a workflow drawn as canal locks ---------- */
 export const keyflow = async (el) => {
-  const c = $("canvas", el),
-    btn = $("[data-approve]", el);
+  const btn = $("[data-approve]", el),
+    c = $("canvas", btn.parentElement);
   await document.fonts.load(`30px ${ROMAN}`).catch(() => {});
   let x,
     W,
@@ -106,7 +106,8 @@ export const keyflow = async (el) => {
     const [a, b] = P(L.gate, m),
       ox = (W - L.w * sc) / 2;
     btn.style.left = ox + (small ? L.mid + 112 : a) * sc + "px";
-    btn.style.top = (small ? L.gate * sc - 22 : (m + 92) * sc) + "px";
+    btn.style.top =
+      c.offsetTop + (small ? L.gate * sc - 22 : (m + 92) * sc) + "px";
     water = [];
     for (let i = 0; i < (CALM ? 900 : 700); i++) step(0.05);
     dirty = 1;

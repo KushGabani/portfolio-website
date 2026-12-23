@@ -1,27 +1,20 @@
+/* The words sit in the shoulder of the canal, above its first stretch and
+   beside the loop. */
 .root {
+  --focus: var(--color-tyrian);
+  position: relative;
   background: var(--color-travertine);
   color: var(--color-tyrian);
+  padding: 28px 0 200px;
   font-family: var(--font-grotesk);
-  overflow: hidden;
-  padding: 120px 0 40px;
-}
-.root .intro {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  margin: 0 56px 48px;
-  gap: 60px;
 }
 .root h2 {
-  font: 400 var(--text-monument)/0.8 var(--font-roman);
+  font: 400 var(--text-monument-phone)/0.8 var(--font-roman);
   letter-spacing: -0.03em;
-  margin: 0 0 0 -6px;
-}
-.root .intro div {
-  max-width: 440px;
+  margin: 0 0 32px -3px;
 }
 .root h3 {
-  font: 400 var(--text-row)/1.1 var(--font-roman);
+  font: 400 var(--text-verse)/1.1 var(--font-roman);
   letter-spacing: -0.01em;
   margin: 0 0 20px;
   text-wrap: balance;
@@ -29,6 +22,7 @@
 .root p {
   font-size: var(--text-prose);
   line-height: 1.55;
+  text-wrap: pretty;
   margin: 0 0 14px;
 }
 .root a {
@@ -40,31 +34,33 @@
   display: inline-block;
   padding: 6px 0;
 }
+.root a:hover {
+  text-decoration-thickness: 2px;
+}
 .root a:focus-visible,
 .root button:focus-visible {
-  outline: 2px solid var(--color-leaf);
+  outline: 2px solid var(--focus);
   outline-offset: 4px;
 }
-@media (max-width: 760px) {
-  .root .intro {
-    display: block;
-    margin: 0 20px 28px;
-  }
-  .root h2 {
-    font-size: var(--text-monument-phone);
-    margin: 0 0 32px -3px;
-  }
-  .root h3 {
-    font-size: var(--text-verse);
-  }
+/* name, line, paragraph and link: one block on one left edge. The drawing is
+   pulled up beside it. */
+.root .words {
+  position: relative;
+  z-index: 1;
+  margin: 0 20px;
+  max-width: 560px;
+}
+.root .arrival {
+  height: 190px;
 }
 .root .stage {
   position: relative;
 }
-.root canvas {
+.root .stage > canvas {
   display: block;
   width: 100%;
   height: 540px;
+  margin-top: 28px;
   background: var(--color-travertine);
   color: var(--color-tyrian);
   touch-action: pan-y;
@@ -85,15 +81,45 @@
   background: var(--color-tyrian);
   color: var(--color-travertine);
 }
-.root button:focus-visible {
-  outline: 2px solid var(--color-tyrian);
-  outline-offset: 4px;
-}
 @media (max-width: 760px) {
-  .root {
-    padding-top: 84px;
-  }
-  .root canvas {
+  .root .stage > canvas {
     height: 780px;
+  }
+}
+@media (min-width: 761px) {
+  .root .words {
+    margin: 0 56px;
+  }
+  .root h2 {
+    font-size: calc(110px + 46 * var(--k));
+    margin: 0 0 40px -6px;
+    white-space: nowrap;
+  }
+  .root h3 {
+    font-size: var(--text-row);
+  }
+}
+@media (min-width: 761px) {
+  .root {
+    padding: 28px 0 330px;
+  }
+  .root .arrival {
+    height: 280px;
+  }
+  .root .stage > canvas {
+    height: calc(540 * var(--k));
+  }
+}
+@media (min-width: 1181px) {
+  .root .words {
+    max-width: calc(474 * var(--k) - 56px);
+  }
+  .root .stage > canvas {
+    margin-top: calc(-176 * var(--k));
+  }
+}
+@media (min-width: 761px) and (max-width: 1180px) {
+  .root {
+    padding-bottom: 390px;
   }
 }

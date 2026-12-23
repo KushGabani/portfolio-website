@@ -1,25 +1,26 @@
+import { Swarm } from "./ground";
 import s from "./alter.module.css";
 
 export default function Alter() {
   return (
     <section className={s.root} data-scene="alter">
-      <div className={s.intro}>
-        <h2>Alter</h2>
-        <div>
-          <h3>Know where every metre is.</h3>
-          <p>
-            An operating system for textile manufacturers. It follows each lot
-            from raw cloth to finished stock, across every workshop it passes
-            through. I was co-founder and CTO, May 2022 to September 2023.
-          </p>
-          <a
-            href="https://www.alter-textile.com"
-            target="_blank"
-            rel="noreferrer"
-          >
-            Visit Alter
-          </a>
-        </div>
+      <div className={s.words}>
+        <h2>
+          <span data-ink>Alter</span>
+        </h2>
+        <h3>Know where every metre is.</h3>
+        <p>
+          An operating system for textile manufacturers. It follows each lot
+          from raw cloth to finished stock, across every workshop it passes
+          through. I was co-founder and CTO, May 2022 to September 2023.
+        </p>
+        <a
+          href="https://www.alter-textile.com"
+          target="_blank"
+          rel="noreferrer"
+        >
+          Visit Alter
+        </a>
       </div>
       <div className={s.stage}>
         <canvas
@@ -45,6 +46,12 @@ export default function Alter() {
       <p className={s.say} data-say aria-live="polite">
         Point at a tag to see what happens there.
       </p>
+      <Swarm
+        to="plum"
+        className={s.arrival}
+        front="0.93 0.88 0.68 0.54 0.74 0.95 0.98"
+        depth={220}
+      />
     </section>
   );
 }

@@ -4,6 +4,9 @@
   --color-leaf: #ddaa54;
   --color-bone: #f1e6d9;
 
+  /* one px of a drawing that is laid out 1440 wide and shrinks with the page */
+  --k: min(1px, 100vw / 1440);
+
   --text-note: 14px;
   --text-label: 16px;
   --text-prose: 18px;
@@ -31,4 +34,43 @@ body {
 
 body {
   margin: 0;
+}
+
+/* drawings and swarms run past the sides of the page */
+main {
+  position: relative;
+  overflow-x: clip;
+}
+
+/* Lettering is cut as hairlines that swell until they meet, after Mellan.
+   src/legion/scroll.js sets --ink while a heading comes up the screen and drops
+   the mask once it is solid. */
+[data-cutting] {
+  --gap: 0.047em;
+  --half: calc(var(--gap) * (0.13 + 0.42 * var(--ink)));
+  --hatch: repeating-linear-gradient(
+    -52deg,
+    #000 0 calc(var(--half) - 0.4px),
+    transparent calc(var(--half) + 0.4px) calc(var(--gap) - var(--half) - 0.4px),
+    #000 calc(var(--gap) - var(--half) + 0.4px) var(--gap)
+  );
+  -webkit-mask-image: var(--hatch);
+  mask-image: var(--hatch);
+}
+[data-ink="lines"][data-cutting] {
+  --gap: 0.07em;
+  --half: calc(var(--gap) * 0.23);
+  --edge: calc(var(--ink) * 130%);
+  --cut: linear-gradient(
+    172deg,
+    #000 calc(var(--edge) - 30%),
+    transparent var(--edge)
+  );
+  -webkit-mask-image: var(--cut), var(--hatch);
+  mask-image: var(--cut), var(--hatch);
+}
+/* the ends of a word overhang its box; the mask must not crop them */
+span[data-ink] {
+  padding: 0 0.06em;
+  margin: 0 -0.06em;
 }

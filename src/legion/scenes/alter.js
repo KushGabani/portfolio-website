@@ -11,6 +11,7 @@ import {
   pen,
   press,
 } from "../engine";
+import { draught } from "../scroll";
 /* ---------- one lot of cloth, which is also the production graph ---------- */
 const SAY = [
   "Raw cloth comes in and the lot gets its number.",
@@ -49,18 +50,26 @@ export const alter = async (el) => {
       cr = small ? 390 : 540,
       sc = W / l;
     L = small
-      ? { l: 800, mid: 195, main: 150, strip: 88, off: 94 }
+      ? { l: 800, mid: 172, main: 150, strip: 88, off: 104 }
       : { l: 1440, mid: 262, main: 170, strip: 100, off: 118 };
     L.sc = small ? Math.min(W / 390, H / 800) : Math.min(W / 1440, H / 540);
-    const f = [0.05, 0.21, 0.32, 0.6, 0.71, 0.855, 0.965];
+    const f = [
+      small ? 0.106 : 0.062,
+      small ? 0.23 : 0.21,
+      0.32,
+      0.6,
+      0.71,
+      0.855,
+      0.965,
+    ];
     L.f = f.map((v) => v * L.l);
     dirty = 1;
     /* tags hang beside their stretch of cloth */
     const at = small
       ? [
-          [0.12, 348],
-          [0.4, 194],
-          [0.52, 196],
+          [0.15, 348],
+          [0.4, 172],
+          [0.52, 172],
           [0.71, 328],
           [0.855, 330],
         ]
@@ -75,8 +84,12 @@ export const alter = async (el) => {
       const [u, v] = at[i],
         [X, Y] = P(u * L.l, v),
         ox = (W - (small ? 390 : 1440) * L.sc) / 2;
-      t.style.left = clamp(ox + X * L.sc, 62, W - 62) + "px";
-      t.style.top = Y * L.sc + "px";
+      const half = t.offsetWidth / 2 + 10;
+      t.style.left = clamp(ox + X * L.sc, half, W - half) + "px";
+      /* a tag above the cloth clears it however small the drawing gets */
+      const over = (L.mid - L.off - L.strip / 2 - 14) * L.sc - t.offsetHeight;
+      t.style.top =
+        (!small && v < L.mid ? Math.min(Y * L.sc, over - 10) : Y * L.sc) + "px";
       t.at = [u * L.l, v];
     });
   };
@@ -89,6 +102,8 @@ export const alter = async (el) => {
       o = L.off,
       q = m / 4;
     const br = (sg) => ({
+      g: (v) => (sg < 0 ? v / 2 : 0.5 + v / 2),
+      own: (u) => ease((u - b) / (d - b)) * (1 - ease((u - e) / (f - e))),
       from: b,
       to: f,
       c: (u) => {
@@ -103,20 +118,33 @@ export const alter = async (el) => {
       },
     });
     return [
-      { from: a, to: b, c: () => M, w: () => m },
+      { from: a - 52, to: b, c: () => M, w: () => m },
       br(-1),
       br(1),
-      { from: f, to: g, c: () => M, w: () => m },
+      { from: f, to: L.f[6] - 22, c: () => M, w: () => m },
     ];
   };
   const fold = (u) => Math.sin(u / 47 + 1.3 * Math.sin(u / 131));
+  /* The cloth is one surface from the roll to the pile, so every piece takes its
+     ripple from the same place: near a fork a branch still moves as the half of
+     the whole that it is (r.g), and only further out as a strip of its own. The
+     ripple dies away at both ends, where the cloth lies on the roll and the pile. */
   const pt = (r, u, v) => {
-    const f = fold(u),
-      w = r.w(u);
+    const [a, , , , , e] = L.f,
+      calm = ease((u - a) / 110) * (1 - ease((u - e + 90) / 90)),
+      own = r.own ? r.own(u) : 0,
+      whole = r.g ? r.g(v) : v,
+      mix = (fn) => (1 - own) * fn(whole) + own * fn(v),
+      turn = Math.cos(u / 47 + 1.3 * Math.sin(u / 131)),
+      /* on the roll the weft goes round it */
+      wrap = 24 * (1 - ease((u - a + 52) / 130));
     return P(
       u +
-        9 * Math.cos(u / 47 + 1.3 * Math.sin(u / 131)) * Math.sin(v * Math.PI),
-      r.c(u) + (v - 0.5) * w + f * 9 + Math.sin(v * TAU + u / 60) * 2.5,
+        calm * 9 * turn * mix((q) => Math.sin(q * Math.PI)) +
+        wrap * Math.sqrt(Math.max(0, 1 - (2 * v - 1) ** 2)) * (r.g ? 0 : 1),
+      r.c(u) +
+        (v - 0.5) * r.w(u) +
+        calm * (fold(u) * 9 + mix((q) => Math.sin(q * TAU + u / 60)) * 2.5),
     );
   };
   const flower = (r, u, v, s) => {
@@ -164,10 +192,9 @@ export const alter = async (el) => {
     x.fillStyle = ink;
     x.fill();
   };
-  const cloth = (r, ri, heavy) => {
+  const cloth = (r, ri) => {
     const a = r.from,
-      b = r.to,
-      hv = (u) => (heavy(ri, u) ? 1.9 : 1);
+      b = r.to;
     /* body hides what runs behind */
     x.beginPath();
     for (let u = a; u <= b + 0.1; u += 6) x.lineTo(...pt(r, Math.min(u, b), 0));
@@ -186,12 +213,13 @@ export const alter = async (el) => {
         P2.lineTo(...q);
       };
     /* warp along the cloth, weft across it */
-    const n = Math.max(8, (r.w((a + b) / 2) / 6.5) | 0);
+    /* a branch carries exactly half the threads of the whole */
+    const n = Math.round(L.main / 13) * (r.g ? 1 : 2);
     for (let j = 1; j < n; j++) {
       const v = j / n;
       for (let u = a; u < b; u += 7) {
         const e = Math.min(b, u + 7);
-        add(pt(r, u, v), pt(r, e, v), (0.18 + 0.5 * sh(u)) * hv(u));
+        add(pt(r, u, v), pt(r, e, v), 0.18 + 0.5 * sh(u));
       }
     }
     for (let u = a + ((((off - a) % 7) + 7) % 7); u < b; u += 7) {
@@ -200,7 +228,7 @@ export const alter = async (el) => {
         add(
           pt(r, u, j / 8),
           pt(r, u, (j + 1) / 8),
-          (0.2 + 1.5 * s * s + (0.25 * Math.abs(j - 3.5)) / 3.5) * hv(u),
+          0.2 + 1.5 * s * s + (0.25 * Math.abs(j - 3.5)) / 3.5,
         );
     }
     x.strokeStyle = ink;
@@ -216,7 +244,7 @@ export const alter = async (el) => {
       [1, 2.6],
     ]) {
       for (let u = a; u < b; u += 7) {
-        x.lineWidth = w * (hv(u) > 1 ? 1.5 : 1);
+        x.lineWidth = w;
         x.beginPath();
         x.moveTo(...pt(r, u, v));
         x.lineTo(...pt(r, Math.min(b, u + 7), v));
@@ -245,144 +273,145 @@ export const alter = async (el) => {
       });
     }
   };
+  /* the end of the roll; its side is the cloth itself */
   const roll = () => {
-    const u = L.f[0],
-      r = L.main / 2 + 6,
+    const u = L.f[0] - 52,
+      r = L.main / 2,
       M = L.mid;
     x.fillStyle = bg;
     x.strokeStyle = ink;
-    const ell = (a, b, rx, ry) => {
-      const [X, Y] = P(a, b);
+    const ell = (rx, ry) => {
+      const [X, Y] = P(u, M);
       x.beginPath();
       x.ellipse(X, Y, small ? ry : rx, small ? rx : ry, 0, 0, TAU);
     };
-    x.beginPath();
-    [
-      [u - 52, M - r],
-      [u + 14, M - r],
-      [u + 14, M + r],
-      [u - 52, M + r],
-    ].forEach((q, i) => x[i ? "lineTo" : "moveTo"](...P(...q)));
-    x.closePath();
+    ell(24, r);
     x.fill();
-    x.lineWidth = 2;
-    for (const s of [-1, 1]) {
-      x.beginPath();
-      x.moveTo(...P(u - 52, M + s * r));
-      x.lineTo(...P(u + 14, M + s * r));
-      x.stroke();
-    }
-    for (let k = -9; k <= 9; k++) {
-      const v = M + r * Math.sin(((k / 9) * Math.PI) / 2);
-      x.lineWidth = 0.4 + Math.abs(k) / 6;
-      x.beginPath();
-      x.moveTo(...P(u - 50, v));
-      x.lineTo(...P(u + 12, v));
-      x.stroke();
-    }
-    ell(u - 52, M, 24, r);
-    x.fill();
-    x.lineWidth = 2.2;
+    x.lineWidth = 2.6;
     x.stroke();
     x.lineWidth = 1;
-    for (const k of [0.82, 0.64, 0.46, 0.28]) {
-      ell(u - 52, M, 24 * k, r * k);
+    for (const k of [0.84, 0.68, 0.52, 0.36]) {
+      ell(24 * k, r * k);
       x.stroke();
     }
-    ell(u - 52, M, 4, 11);
+    ell(4, 11);
     x.fillStyle = ink;
     x.fill();
   };
-  const stack = () => {
-    const a = L.f[5] - 6,
-      b = L.f[6],
-      m = L.main * 0.56,
+  /* the folds already lying under the length that is arriving */
+  const pile = () => {
+    const a = L.f[5],
+      b = L.f[6] - 22,
+      h = L.main / 2,
       M = L.mid;
     x.strokeStyle = ink;
-    for (let i = 5; i >= 0; i--) {
-      const dv = i * 11,
-        du = (i % 2) * 5,
-        y = M - 30 + dv,
-        q = [
-          [a + du, y - m * 0.55],
-          [b + du - 10, y - m * 0.55],
-          [b + du, y + m * 0.45],
-          [a + du + 8, y + m * 0.45],
-        ];
+    x.fillStyle = bg;
+    for (let i = 5; i > 0; i--) {
+      const dv = i * 8,
+        du = i * 4.5;
       x.beginPath();
-      q.forEach((p, j) => x[j ? "lineTo" : "moveTo"](...P(...p)));
+      [
+        [a + du, M - h + dv],
+        [b + du, M - h + dv],
+        [b + du, M + h + dv],
+        [a + du, M + h + dv],
+      ].forEach((p, k) => x[k ? "lineTo" : "moveTo"](...P(...p)));
       x.closePath();
-      x.fillStyle = bg;
       x.fill();
-      x.lineWidth = 2;
+      x.lineWidth = 1.8;
       x.stroke();
       x.lineWidth = 0.8;
       x.beginPath();
-      for (let u = a + du + 12; u < b + du - 4; u += 6) {
-        x.moveTo(...P(u, y + m * 0.45 - 9));
-        x.lineTo(...P(u, y + m * 0.45));
+      for (let u = a + du + 5; u < b + du; u += 6) {
+        x.moveTo(...P(u, M + h + dv - 6));
+        x.lineTo(...P(u, M + h + dv));
       }
       x.stroke();
-      if (!i) {
-        const r = { c: () => y - m * 0.05, w: () => m, from: a, to: b };
-        x.lineWidth = 1.2;
-        for (let u = a + 24, k = 0; u < b - 16; u += 34, k++) {
-          const [X, Y] = P(u, y - m * 0.28),
-            [X2, Y2] = P(u + 14, y + m * 0.18);
-          x.fillStyle = bg;
-          x.beginPath();
-          for (let n = 0; n < 6; n++) {
-            const t = (n / 6) * TAU;
-            x.moveTo(X + Math.cos(t) * 5 + 3, Y + Math.sin(t) * 5);
-            x.arc(X + Math.cos(t) * 5, Y + Math.sin(t) * 5, 3, 0, TAU);
-          }
-          x.stroke();
-          x.beginPath();
-          x.moveTo(X2, Y2 - 7);
-          x.lineTo(X2 + 7, Y2);
-          x.lineTo(X2, Y2 + 7);
-          x.lineTo(X2 - 7, Y2);
-          x.closePath();
-          x.stroke();
-        }
-      }
     }
   };
-  const threads = () => {
+  /* where the top length turns under */
+  const turned = () => {
+    const b = L.f[6] - 22,
+      h = L.main / 2;
+    x.strokeStyle = ink;
+    for (const [d, w] of [
+      [0, 2.6],
+      [5, 0.8],
+    ]) {
+      x.lineWidth = w;
+      x.beginPath();
+      x.moveTo(...P(b - d, L.mid - h));
+      x.lineTo(...P(b - d, L.mid + h));
+      x.stroke();
+    }
+  };
+  const threads = (r) => {
     const [, , , , f, g] = L.f,
-      cut = f + (g - f) * 0.45,
-      M = L.mid,
-      m = L.main;
+      cut = f + (g - f) * 0.6;
     x.strokeStyle = ink;
     x.lineWidth = 1;
     x.beginPath();
     for (let u = f + 10 + (((off % 26) + 26) % 26); u < cut; u += 26)
       for (const s of [-1, 1]) {
-        const y = M + (s * m) / 2 + fold(u) * 9;
-        x.moveTo(...P(u, y));
+        const [X, Y] = pt(r, u, s < 0 ? 0 : 1),
+          [a, b] = small ? [Y, X] : [X, Y];
+        x.moveTo(X, Y);
         x.quadraticCurveTo(
-          ...P(u - 6, y + s * 14),
-          ...P(u + 7, y + s * (18 + 6 * Math.sin(u * 3))),
+          ...P(a - 6, b + s * 14),
+          ...P(a + 7, b + s * (18 + 6 * Math.sin(u * 3))),
         );
       }
     x.stroke();
   };
-  const zone = () => {
-    const [a, b, d, e, f, g] = L.f,
-      mid = (d + e) / 2;
-    return [
-      [[0], a, b],
-      [[1], b, f],
-      [[2], b, f],
-      [[3], f, f + (L.f[5] - f)],
-      [[9], L.f[5], g],
+  /* The stage you point at stays as it is and the others fade back. Each stage
+     owns a piece of the drawing: a ribbon, from u to u, and how far past its two
+     edges the loose threads, the roll or the pile reach. */
+  const lit = [1, 1, 1, 1, 1];
+  const FAINT = 0.28;
+  const fade = (R2) => {
+    const [a, b, , , f, g, h] = L.f;
+    const own = [
+      [0, a - 130, b, 30, 30],
+      [1, b, f, 30, 0],
+      [2, b, f, 0, 30],
+      [3, f, g, 30, 30],
+      [3, g, h + 50, 30, 60],
     ];
+    x.save();
+    x.globalCompositeOperation = "destination-out";
+    own.forEach(([ri, from, to, over, under], i) => {
+      if (lit[i] > 0.995) return;
+      const edge = (u, v, by) => {
+        const p = pt(R2[ri], u, v);
+        if (!by) {
+          // between the two branches: take in the edge line, not the neighbour
+          const gap = Math.abs(
+            pt(R2[1], u, 1)[small ? 0 : 1] - pt(R2[2], u, 0)[small ? 0 : 1],
+          );
+          by = Math.min(3, gap / 2);
+        }
+        p[small ? 0 : 1] += v ? by : -by;
+        return p;
+      };
+      x.beginPath();
+      for (let u = from; u < to; u += 8) x.lineTo(...edge(u, 0, over));
+      for (let v = 0; v <= 1; v += 0.125) {
+        const p = pt(R2[ri], to, v);
+        if (v == 0) x.lineTo(...edge(to, 0, over));
+        x.lineTo(...p);
+      }
+      for (let u = to; u > from; u -= 8) x.lineTo(...edge(u, 1, under));
+      for (let v = 1; v >= 0; v -= 0.125) {
+        if (v == 1) x.lineTo(...edge(from, 1, under));
+        x.lineTo(...pt(R2[ri], from, v));
+      }
+      x.closePath();
+      x.globalAlpha = 1 - lit[i];
+      x.fill();
+    });
+    x.restore();
   };
   const draw = () => {
-    const s = hot >= 0 ? hot : pin,
-      Z = zone();
-    const heavy = (ri, u) =>
-      s >= 0 && s < 4 && Z[s][0][0] == ri && u >= Z[s][1] && u <= Z[s][2];
     const R0 = Math.min(2, devicePixelRatio || 1),
       sc = L.sc;
     x.setTransform(1, 0, 0, 1, 0, 0);
@@ -400,24 +429,25 @@ export const alter = async (el) => {
     /* strings to the tags */
     x.strokeStyle = ink;
     x.lineWidth = 1;
-    const R2 = ribbons(),
-      anchor = [[R2[0], 0.5], [R2[1], 0.5], [R2[2], 0.5], [R2[3], 0.5], null];
+    const R2 = ribbons();
     tags.forEach((t, i) => {
       const [u, v] = t.at,
         above = v < L.mid,
         h = t.offsetHeight / sc;
-      let ev =
-        i == 4
-          ? L.mid + (above ? -1 : 1) * 40
-          : i == 0
-            ? L.mid + ((above ? -1 : 1) * L.main) / 2
-            : anchor[i][0].c(u) + ((above ? -1 : 1) * anchor[i][0].w(u)) / 2;
-      const from = P(u, ev),
+      const r = R2[[0, 1, 2, 3, 3][i]];
+      const from =
+          i == 4
+            ? P(u, L.mid + (above ? -1 : 1) * (L.main / 2 + (above ? 0 : 40)))
+            : pt(r, u, above ? 0 : 1),
         ox = (W - (small ? 390 : 1440) * sc) / 2,
         to = [
-          parseFloat(t.style.left) / sc - ox / sc,
+          (parseFloat(t.style.left) - ox) / sc +
+            // on a phone the string meets the side of the tag
+            (small ? (r == R2[1] ? -1 : r == R2[2] ? 1 : -1) : 0) *
+              (t.offsetWidth / sc / 2),
           parseFloat(t.style.top) / sc + (small ? h / 2 : above ? h : 6),
         ];
+      x.globalAlpha = lit[i];
       x.beginPath();
       x.moveTo(...from);
       x.quadraticCurveTo(
@@ -427,10 +457,13 @@ export const alter = async (el) => {
       );
       x.stroke();
     });
-    R2.forEach((r, i) => cloth(r, i, heavy));
+    x.globalAlpha = 1;
+    pile();
+    R2.forEach(cloth);
     roll();
-    threads();
-    stack();
+    turned();
+    threads(R2[3]);
+    fade(R2);
     /* where the lot is now */
     const u = L.f[0] + 20 + lot * (L.f[5] - L.f[0] - 30),
       r =
@@ -439,8 +472,12 @@ export const alter = async (el) => {
           : u < L.f[4] + (L.f[5] - L.f[4]) * 0 + 1
             ? R2[1]
             : R2[3],
-      [X, Y] = P(u, r.c(u) - r.w(u) / 2 - 16 + fold(u) * 9);
-    dart(x, X, Y, small ? 0 : Math.PI / 2, 2.1, GOLD);
+      stage = r == R2[0] ? 0 : r == R2[1] ? 1 : u < L.f[5] ? 3 : 4,
+      [X, Y] = pt(r, u, 0),
+      [gx, gy] = small ? [X - 16, Y] : [X, Y - 16];
+    x.globalAlpha = lit[stage];
+    dart(x, gx, gy, small ? 0 : Math.PI / 2, 2.1, GOLD);
+    x.globalAlpha = 1;
   };
   const show = () => {
     const s = hot >= 0 ? hot : pin;
@@ -466,7 +503,9 @@ export const alter = async (el) => {
       show();
     });
     t.addEventListener("click", (e) => {
-      pin = i;
+      // a second press lets go again
+      if (pin == i) pin = hot = -1;
+      else pin = i;
       show();
       chime(e);
     });
@@ -478,9 +517,19 @@ export const alter = async (el) => {
     tick(dt) {
       if (c.clientWidth != W || c.clientHeight != H) build();
       if (!CALM) {
-        off += dt * 16;
+        // scrolling draws the cloth through a little faster
+        off += dt * (16 + clamp(draught.v * 0.12, -90, 90));
         lot = (lot + dt * 0.028) % 1;
       }
+      const s = hot >= 0 ? hot : pin;
+      tags.forEach((t, i) => {
+        const to = s < 0 || s == i ? 1 : FAINT;
+        if (lit[i] == to) return;
+        lit[i] += (to - lit[i]) * (CALM ? 1 : Math.min(1, dt * 9));
+        if (Math.abs(to - lit[i]) < 0.004) lit[i] = to;
+        t.style.opacity = lit[i];
+        dirty = 1;
+      });
       if (!CALM || dirty) {
         draw();
         dirty = 0;

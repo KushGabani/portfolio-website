@@ -42,10 +42,15 @@ export const hero = async (el) => {
     const im = ready[i];
     const ratio = im.width / im.height;
     const { rooted } = SLIDES[i];
-    const h = rooted ? b.h : Math.min(b.h * 0.86, (b.w * 0.96) / ratio);
+    /* all of them cover about the same area as the hand, whatever their shape */
+    const hand = ready[0].width / ready[0].height;
+    const most = Math.sqrt((1.35 * b.h * b.h * hand) / ratio);
+    const h = rooted
+      ? Math.min(b.h, b.w / ratio)
+      : Math.min(b.h * 0.86, (b.w * 0.98) / ratio, most);
     const w = h * ratio;
     const x = b.x + (b.w - w) * (rooted && !small ? 0.62 : 0.5);
-    const y = rooted ? b.y + b.h - h : b.y + (b.h - h) * 0.42;
+    const y = b.y + (b.h - h) * (rooted ? 1 : 0.62);
     return (cache[i] = strokes(
       im,
       w,

@@ -1,27 +1,20 @@
+/* The words stand over the belt, and the stones roll in underneath them on
+   their way to the wheels. */
 .root {
+  --focus: var(--color-leaf);
+  position: relative;
   background: var(--color-tyrian);
   color: var(--color-bone);
+  padding: 36px 0 130px;
   font-family: var(--font-grotesk);
-  overflow: hidden;
-  padding-top: 120px;
-}
-.root .intro {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  margin: 0 56px 64px;
-  gap: 60px;
 }
 .root h2 {
-  font: 400 var(--text-monument)/0.8 var(--font-roman);
+  font: 400 var(--text-monument-phone)/0.8 var(--font-roman);
   letter-spacing: -0.03em;
-  margin: 0 0 0 -6px;
-}
-.root .intro div {
-  max-width: 440px;
+  margin: 0 0 32px -3px;
 }
 .root h3 {
-  font: 400 var(--text-row)/1.1 var(--font-roman);
+  font: 400 var(--text-verse)/1.1 var(--font-roman);
   letter-spacing: -0.01em;
   margin: 0 0 20px;
   text-wrap: balance;
@@ -29,6 +22,7 @@
 .root p {
   font-size: var(--text-prose);
   line-height: 1.55;
+  text-wrap: pretty;
   margin: 0 0 14px;
 }
 .root a {
@@ -43,14 +37,31 @@
 .root a:hover {
   color: var(--color-leaf);
 }
+.root a:focus-visible,
+.root button:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 4px;
+}
+/* name, line, paragraph and link: one block on one left edge. The drawing is
+   pulled up beside it. */
+.root .words {
+  position: relative;
+  z-index: 1;
+  margin: 0 20px;
+  max-width: 560px;
+}
+.root .arrival {
+  height: 220px;
+}
 .root .stage {
   position: relative;
   padding-bottom: 68px;
 }
-.root canvas {
+.root .stage > canvas {
   display: block;
   width: 100%;
-  height: min(620px, 43.1vw);
+  height: min(620px, 43.0556vw);
+  margin-top: 28px;
   background: var(--color-tyrian);
   color: var(--color-bone);
   touch-action: pan-y;
@@ -71,27 +82,39 @@
 .root button:hover {
   background-size: 100% 1px;
 }
-.root a:focus-visible,
-.root button:focus-visible {
-  outline: 2px solid var(--color-leaf);
-  outline-offset: 4px;
-}
 @media (max-width: 760px) {
-  .root {
-    padding-top: 84px;
+  .root .stage > canvas {
+    height: min(360px, 92.3077vw);
   }
-  .root .intro {
-    display: block;
-    margin: 0 20px 28px;
+}
+@media (min-width: 761px) {
+  .root .words {
+    margin: 0 56px;
   }
   .root h2 {
-    font-size: var(--text-monument-phone);
-    margin: 0 0 32px -3px;
+    font-size: calc(110px + 46 * var(--k));
+    margin: 0 0 40px -6px;
+    white-space: nowrap;
   }
   .root h3 {
-    font-size: var(--text-verse);
+    font-size: var(--text-row);
   }
-  .root canvas {
-    height: min(360px, 92.3vw);
+}
+@media (min-width: 761px) {
+  .root {
+    padding: 32px 0 210px;
+  }
+  .root .arrival {
+    height: 430px;
+  }
+}
+@media (min-width: 1181px) {
+  .root .words {
+    max-width: calc(476 * var(--k) - 56px);
+  }
+  /* 2000 units of drawing across the page instead of 1440: see data-lead */
+  .root .stage > canvas {
+    height: calc(446.4 * var(--k));
+    margin-top: calc(-256 * var(--k));
   }
 }
